@@ -207,7 +207,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   if(!TPOINTS.length)TPOINTS=LUBECARS.slice();
   var trDraft=null;
   var app=document.getElementById('app'), navIn=document.getElementById('navIn'), navBox=document.getElementById('nav');
-  var DL=null, editing=null, toast='', lubecarMsg='';
+  var editing=null, toast='', lubecarMsg='';
   var DAYSTART=(CFG.dayStartHour==null)?6:Number(CFG.dayStartHour);
   var SHIFTHRS=CFG.shiftHours||{'Shift 1':[6,18],'Shift 2':[18,6]};
   function pad2(n){return String(n).padStart(2,'0')}
@@ -337,12 +337,12 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     var grid=h('div',{class:'cardgrid'});app.append(grid);
     METERS.forEach(function(o){
       var m=M(o.k),ro={};function uv(v){return v==null?'–':fmt(v)+' '+o.u}
-      function upd(){var c=meterCalc(o.k);ro.pf.textContent=uv(c.pf);ro.tu.textContent=uv(c.tu);ro.dv.textContent=uv(c.dv);ro.tr.textContent=(c.to||c.ti)?fmt(c.to)+' / '+fmt(c.ti)+' '+o.u:'–';ro.dvRow.classList.toggle('warn',c.dv!=null&&Math.abs(c.dv)>0.005)}
+      function upd(){var c=meterCalc(o.k);ro.pf.textContent=uv(c.pf);ro.tu.textContent=uv(c.tu);ro.dv.textContent=uv(c.dv);ro.tol.hidden=ro.to.hidden=!c.to;ro.til.hidden=ro.ti.hidden=!c.ti;ro.to.textContent=c.to?fmt(c.to)+' '+o.u:'';ro.ti.textContent=c.ti?fmt(c.ti)+' '+o.u:'';ro.dvRow.classList.toggle('warn',c.dv!=null&&Math.abs(c.dv)>0.005)}
       function mk(f,label){return field(label,numIn(m[f],function(v){m[f]=v;save();upd()},'m_'+o.k+'_'+f,o.n+' '+label,true))}
       var readout=h('div',{class:'readout'});
       var dvL=h('span',{text:'Deviasi'}),dvV=h('b');
-      ro.pf=h('b');ro.tu=h('b');ro.tr=h('b');ro.dv=dvV;
-      readout.append(h('span',{text:'Pemakaian flow meter'}),ro.pf,h('span',{text:'Total pemakaian unit'}),ro.tu,h('span',{text:'Transfer keluar / masuk'}),ro.tr,dvL,dvV);
+      ro.pf=h('b');ro.tu=h('b');ro.tol=h('span',{text:'Transfer keluar',hidden:true});ro.to=h('b',{hidden:true});ro.til=h('span',{text:'Transfer masuk',hidden:true});ro.ti=h('b',{hidden:true});ro.dv=dvV;
+      readout.append(h('span',{text:'Pemakaian flow meter'}),ro.pf,h('span',{text:'Total pemakaian unit'}),ro.tu,ro.tol,ro.to,ro.til,ro.ti,dvL,dvV);
       ro.dvRow={classList:{toggle:function(c,on){dvL.classList.toggle(c,on);dvV.classList.toggle(c,on);dvL.style.color=on?'var(--warn)':'';dvV.style.color=on?'var(--warn)':''}}};
       grid.append(h('div',{class:'card'},h('h2',{text:o.n+' ('+o.u+')'}),
         h('div',{class:'qgrid'},mk('fa','Flow awal'),mk('fz','Flow akhir'),mk('sa','Sounding awal'),mk('sz','Sounding akhir')),
@@ -539,9 +539,9 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     if(!S.units.length)w.push('Belum ada unit yang dicatat.');
     var cnt={};S.units.forEach(function(u){if(u.code)cnt[u.code]=(cnt[u.code]||0)+1});
     Object.keys(cnt).forEach(function(c){if(cnt[c]>1)w.push('Unit '+c+' dicatat '+cnt[c]+' kali.')});
-    S.transfers.forEach(function(t){if(t.pt===lubecar())w.push('Transfer ke/dari '+t.pt+' sama dengan lubecar ini.')});
-    S.transfers.forEach(function(t,i){var m=[];if(!clean(t.chk))m.push('Checked by');if(!clean(t.app))m.push('Approved by');if(m.length)w.push('Transfer '+(i+1)+' ('+(t.dir==='in'?'dari ':'ke ')+t.pt+'): '+m.join(' dan ')+' belum diisi.')});
-    METERS.forEach(function(o){var c=meterCalc(o.k);if(c.dv!=null&&Math.abs(c.dv)>0.005)w.push('Deviasi '+o.n+': '+fmt(c.dv));});
+    S.transfers.forEach(function(t){if(t.pt===lubecar())w.push('Transfer '+(t.dir==='in'?'MASUK dari ':'KELUAR ke ')+t.pt+' sama dengan lubecar ini.')});
+    S.transfers.forEach(function(t){var m=[],o=CATALOG[t.oil];if(!clean(t.chk))m.push('Checked by');if(!clean(t.app))m.push('Approved by');if(m.length)w.push('Transfer '+(t.dir==='in'?'MASUK dari ':'KELUAR ke ')+t.pt+' ('+(o?o.s:t.oil)+' '+fmt(num(t.qty))+(o?' '+o.u:'')+'): '+m.join(' dan ')+' belum diisi.')});
+    METERS.forEach(function(o){var c=meterCalc(o.k);if(c.dv!=null&&Math.abs(c.dv)>0.005){var tx=[];if(c.to)tx.push('transfer keluar '+fmt(c.to));if(c.ti)tx.push('transfer masuk '+fmt(c.ti));w.push('Deviasi '+o.n+': '+fmt(c.dv)+(tx.length?' (sudah dihitung '+tx.join(', ')+')':''))}});
     return w;
   }
   var LH=['DATE','SHIFT','TIME','UNIT NO','UNIT MODEL','UNIT TYPE','HM','TYPE OIL','COMPONENT','STATUS','QTY','UoM','WEEK','REMARKS','DATA BY'];
@@ -640,20 +640,13 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       var who=(S.pic||'').replace(/[^A-Za-z0-9]+/g,'').slice(0,20);
       var name=lubecar()+'_'+(S.tanggal||'tanpa-tanggal')+(S.shift?'_'+S.shift.replace(' ',''):'')+(who?'_'+who:'')+'.xlsx';
       var buf;try{buf=XLSX.write(xlsxBuild(),{bookType:'xlsx',type:'array'})}catch(e){dlStatus.textContent='Gagal membuat laporan.';return}
-      function saveIt(note){
-        if(!DL){dlStatus.textContent='Kirim laporan tidak tersedia di tampilan ini. Buka link di browser HP.';return}
-        DL.save({filename:name,data:buf}).then(function(){dlStatus.textContent=note+'Laporan '+name+' tersimpan. Lampirkan file itu saat mengirim.'},function(e){
-          dlStatus.textContent=e&&e.code==='declined'?'Penyimpanan dibatalkan.':'File tidak bisa disimpan di tampilan ini ('+(e&&e.code||'error')+'). Buka link di browser HP.'});
-      }
       var file=null;try{file=new File([buf],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}catch(e){}
-      if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-        navigator.share({files:[file],title:name}).then(function(){dlStatus.textContent='Laporan '+name+' dibagikan.'},function(e){
-          if(e&&e.name==='AbortError'){dlStatus.textContent='Pengiriman dibatalkan.';return}
-          saveIt('Kirim langsung tidak tersedia di tampilan ini. ')});
-        return}
-      saveIt('Kirim langsung tidak tersedia di perangkat ini. ');
+      var NOSHARE='Kirim tidak bisa dari tampilan ini. Buka halaman ini langsung di Chrome atau Safari di HP, lalu ketuk Kirim lagi.';
+      if(!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))){dlStatus.textContent=NOSHARE;return}
+      navigator.share({files:[file],title:name}).then(function(){dlStatus.textContent='Laporan '+name+' dibagikan.'},function(e){
+        dlStatus.textContent=e&&e.name==='AbortError'?'Pengiriman dibatalkan.':NOSHARE});
     }});
-    if(!DL&&!(navigator.share&&navigator.canShare))dlBtn.disabled=true;
+    if(!(navigator.share&&navigator.canShare)){dlBtn.disabled=true;dlStatus.textContent='Kirim hanya bisa dari browser HP (Chrome atau Safari). Buka halaman ini di HP.'}
     function sign(label,o,id){return field(label,h('input',{type:'text',id:id+'n',autocomplete:'off',enterkeyhint:'next',placeholder:'Nama',value:o.n,oninput:function(e){o.n=e.target.value;save()}}))}
     var side=h('div',{class:'stack'});rg.append(side);
     side.append(h('div',{class:'card'},h('h2',{text:'Pengesahan'}),h('div',{class:'row2'},sign('Checked by',S.chk,'chk'),sign('Approved by',S.app,'apv'))));
@@ -675,17 +668,6 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   document.addEventListener('focusin',function(e){clearTimeout(kt);if(/^(INPUT|TEXTAREA)$/.test(e.target.tagName))document.body.classList.add('kbd')});
   document.addEventListener('focusout',function(){kt=setTimeout(function(){document.body.classList.remove('kbd')},120)});
   render();
-  try{
-    if(window.claude&&window.claude.use){
-      window.claude.use('downloads').then(function(d){DL=d;if(!editing&&S.step===4)render()},function(){});
-    } else {
-      DL={save:function(o){return new Promise(function(res){
-        var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o.data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-        a.download=o.filename;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);res({status:'saved'});
-      })}};
-      if(!editing&&S.step===4)render();
-    }
-  }catch(e){}
 })();
 
 </script>
