@@ -642,16 +642,26 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       var buf;try{buf=XLSX.write(xlsxBuild(),{bookType:'xlsx',type:'array'})}catch(e){dlStatus.textContent='Gagal membuat laporan.';return}
       var file=null;try{file=new File([buf],name,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}catch(e){}
       var NOSHARE='Kirim tidak bisa dari tampilan ini. Buka halaman ini langsung di Chrome atau Safari di HP, lalu ketuk Kirim lagi.';
-      if(!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))){dlStatus.textContent=NOSHARE;return}
+      function unduh(){
+        try{
+          var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+          var url=URL.createObjectURL(blob),a=document.createElement('a');
+          a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+          setTimeout(function(){URL.revokeObjectURL(url)},60000);
+          dlStatus.textContent='Laporan '+name+' diunduh. Buka WhatsApp, lampirkan file dari folder Download, lalu kirim ke grup.';
+        }catch(e){dlStatus.textContent='Gagal mengunduh laporan.'}
+      }
+      if(!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))){unduh();return}
       navigator.share({files:[file],title:name}).then(function(){dlStatus.textContent='Laporan '+name+' dibagikan.'},function(e){
-        dlStatus.textContent=e&&e.name==='AbortError'?'Pengiriman dibatalkan.':NOSHARE});
+        if(e&&e.name==='AbortError'){dlStatus.textContent='Pengiriman dibatalkan.';return}
+        unduh()});
     }});
-    if(!(navigator.share&&navigator.canShare)){dlBtn.disabled=true;dlStatus.textContent='Kirim hanya bisa dari browser HP (Chrome atau Safari). Buka halaman ini di HP.'}
+    
     function sign(label,o,id){return field(label,h('input',{type:'text',id:id+'n',autocomplete:'off',enterkeyhint:'next',placeholder:'Nama',value:o.n,oninput:function(e){o.n=e.target.value;save()}}))}
     var side=h('div',{class:'stack'});rg.append(side);
     side.append(h('div',{class:'card'},h('h2',{text:'Pengesahan'}),h('div',{class:'row2'},sign('Checked by',S.chk,'chk'),sign('Approved by',S.app,'apv'))));
     side.append(h('div',{class:'card'},h('h2',{text:'Kirim laporan'}),
-      h('p',{class:'lead',text:'Ketuk Kirim, lalu pilih WhatsApp dan grup tujuan. Laporan terkirim sebagai file Excel (.xlsx).'}),
+      h('p',{class:'lead',text:'Ketuk Kirim, lalu pilih WhatsApp dan grup tujuan. Jika menu bagikan tidak muncul, file Excel (.xlsx) otomatis terunduh; lampirkan ke WhatsApp secara manual.'}),
       dlBtn,dlStatus));
     var nb=h('button',{class:'danger block fit',type:'button',text:'Form baru (hapus semua isian)',onclick:function(){
       if(nb.dataset.armed!=='1'){nb.dataset.armed='1';nb.textContent='Ketuk lagi untuk menghapus semua';setTimeout(function(){nb.dataset.armed='';nb.textContent='Form baru (hapus semua isian)'},4000);return}
