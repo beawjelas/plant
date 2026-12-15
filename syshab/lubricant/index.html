@@ -21,6 +21,7 @@
   --accent:#58c2cc; --accent-soft:#18383d; --accent-fg:#06222a;
   --bad:#ff8b80; --bad-soft:#40201e; --warn:#f0c15c; --warn-soft:#3b2f12; --good:#6fd29a; --good-soft:#173826; color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;
   padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
@@ -75,6 +76,9 @@ tr.sub td{background:var(--surface-2);padding:6px 12px 10px 36px;font-size:13px}
 .drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:48px 20px;margin:14px;border:2px dashed var(--line);border-radius:8px;cursor:pointer}
 .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
 .drop strong{font-size:17px}.drop span:not(.btn){color:var(--muted);max-width:520px}
+.chk{display:inline-flex;gap:6px;align-items:center;padding:0 4px}
+tfoot td{font-weight:600;background:var(--surface-2)}
+.z{color:var(--muted)}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 details>summary{cursor:pointer;list-style:none}
 details>summary::-webkit-details-marker{display:none}
@@ -91,6 +95,10 @@ details>summary::-webkit-details-marker{display:none}
     <p class="sub" id="subtitle"></p>
   </div>
   <div class="tools">
+    <div class="seg" id="viewSeg" role="group" aria-label="Tampilan" hidden>
+      <button id="v-dev" type="button" aria-pressed="true">Deviasi</button>
+      <button id="v-stock" type="button" aria-pressed="false">Tampilkan semua stok SOH</button>
+    </div>
     <button class="btn dl-tpl" type="button">Unduh template Excel</button>
     <label class="btn" for="file" id="uploadLbl" hidden>Ganti file Excel</label>
   </div>
@@ -99,7 +107,7 @@ details>summary::-webkit-details-marker{display:none}
 <div id="msg" role="status"></div>
 <section id="gate" class="panel">
   <label class="drop" for="file" id="drop">
-    <strong>Unggah file Excel terlebih dahulu</strong>
+    <strong>Unggah file Excel OIL CONTROL terlebih dahulu</strong>
     <span>Klik area ini atau tarik file .xlsx ke sini. File harus berisi sheet DATA STOCK SYSHAB dan Format Upload Oil.</span>
     <span class="btn">Pilih file Excel</span>
   </label>
@@ -109,7 +117,7 @@ details>summary::-webkit-details-marker{display:none}
 
 <section class="kpis" id="kpis" aria-label="Ringkasan"></section>
 
-<section class="panel" aria-labelledby="t1">
+<section class="panel" id="panelDev" aria-labelledby="t1">
   <div class="hd">
     <div><h2 id="t1">Deviasi stok per material dan lokasi</h2>
       <div class="sub" style="font-size:13px">Deviasi = stok SOH di DATA STOCK SYSHAB dikurangi total pemakaian pada sheet Format Upload Oil. Klik baris untuk melihat transaksinya.</div></div>
@@ -129,16 +137,30 @@ details>summary::-webkit-details-marker{display:none}
   <div class="scroll"><table id="tbl"></table></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="panelMap">
   <div class="hd"><h2>Pemetaan kode storage ke site stok</h2><span class="sub" style="font-size:13px">Sheet pemakaian memakai kode storage (ST015, ST029, LST01). DATA STOCK SYSHAB memakai nama site. Ubah jika pemetaannya berbeda.</span></div>
   <div class="map" id="map"></div>
 </section>
 
-<section class="panel">
+<section class="panel" id="panelTx">
   <details>
     <summary class="hd"><h2>Transaksi pemakaian</h2><span class="sub" id="txCount" style="font-size:13px"></span></summary>
     <div class="scroll"><table id="tx" style="min-width:900px"></table></div>
   </details>
+</section>
+
+<section class="panel" id="panelStock" hidden>
+  <div class="hd">
+    <div><h2>Semua stok SOH</h2>
+      <div class="sub" style="font-size:13px">Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.</div></div>
+    <div class="filters">
+      <input id="sq" type="search" placeholder="Cari material atau spesifikasi" aria-label="Cari material">
+      <select id="ssite" aria-label="Filter site"></select>
+      <label class="chk"><input type="checkbox" id="shide" checked> Sembunyikan material tanpa stok</label>
+      <button class="btn" id="scopy" type="button">Salin tabel</button>
+    </div>
+  </div>
+  <div class="scroll"><table id="stbl" style="min-width:0"></table></div>
 </section>
 </div>
 </div>
@@ -147,7 +169,7 @@ details>summary::-webkit-details-marker{display:none}
 <script>
 const DATA={stock:[],daily:[],report:[]};
 const LOCS=['ST015','ST029','LST01'];
-const state={loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'WHS OIL & GREASE'},loc:'all',st:'all',q:'',open:new Set(),file:''};
+const state={view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'WHS OIL & GREASE'},loc:'all',st:'all',q:'',open:new Set(),file:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=n=>new Intl.NumberFormat('id-ID').format(n);
@@ -189,7 +211,11 @@ function filtered(rows){
     (!q||(r.mat+' '+r.spec).toLowerCase().includes(q)));
 }
 function render(){
-  $('gate').hidden=state.loaded;$('app').hidden=!state.loaded;$('uploadLbl').hidden=!state.loaded;
+  $('gate').hidden=state.loaded;$('app').hidden=!state.loaded;$('uploadLbl').hidden=!state.loaded;$('viewSeg').hidden=!state.loaded;
+  const sv=state.view==='stock';
+  ['kpis','panelDev','panelMap','panelTx'].forEach(i=>$(i).hidden=sv);$('panelStock').hidden=!sv;
+  $('v-dev').setAttribute('aria-pressed',!sv);$('v-stock').setAttribute('aria-pressed',sv);
+  if(state.loaded&&sv){renderStock();return}
   if(!state.loaded){$('subtitle').textContent='Unggah file Excel untuk menghitung deviasi stok';return}
   const {rows,tx}=compute(); const f=filtered(rows);
   const dates=[...new Set(tx.map(t=>t.date))].sort().map(fmtDate);
@@ -244,6 +270,45 @@ $('copy').onclick=async()=>{
   const t=['Material code\tSpesifikasi\tStorage\tSite\tPemakaian\tSOH\tDeviasi\tStatus'].concat(f.map(r=>[r.mat,r.spec,r.loc,r.site,r.qty,r.soh??'',r.dev,STAT[r.status]].join('\t'))).join('\n');
   try{await navigator.clipboard.writeText(t);flash('Tabel disalin. Tempel ke Excel.','toast')}catch(_){flash('Salin otomatis ditolak browser. Pilih tabel lalu salin manual.','err')}
 };
+// Semua stok SOH
+function stockTable(){
+  const mats={},order=[],sites=[];
+  state.data.stock.forEach(r=>{
+    const m=mats[r.mat]||(mats[r.mat]={mat:r.mat,spec:r.spec,brand:r.brand,s:{},git:0},order.push(r.mat),mats[r.mat]);
+    if(!m.spec)m.spec=r.spec;
+    Object.entries(r.sites).forEach(([n,v])=>{if(!sites.includes(n))sites.push(n);m.s[n]=(m.s[n]||0)+(Number(v.soh)||0);m.git+=Number(v.git)||0});
+  });
+  const so=state.data.siteOrder||[];
+  const active=sites.filter(n=>order.some(k=>mats[k].s[n]>0)).sort((a,b)=>{const x=so.indexOf(a),y=so.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+  return {rows:order.map(k=>mats[k]),sites:active};
+}
+function renderStock(){
+  const {rows,sites}=stockTable();
+  $('subtitle').textContent='Semua stok SOH · DATA STOCK SYSHAB · '+state.file;
+  $('ssite').innerHTML='<option value="all">Semua site</option>'+sites.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(!sites.includes(state.ssite))state.ssite='all';$('ssite').value=state.ssite;
+  const cols=state.ssite==='all'?sites:[state.ssite],q=state.sq.trim().toLowerCase();
+  const tot=m=>cols.reduce((a,n)=>a+(m.s[n]||0),0);
+  const f=rows.filter(m=>(!q||(m.mat+' '+(m.spec||'')).toLowerCase().includes(q))&&(!state.shide||tot(m)>0));
+  state.stockView={f,cols,tot};
+  const cell=v=>v>0?nf(v):'<span class="z">0</span>';
+  let h='<thead><tr><th>Material code</th><th>Spesifikasi</th>'+cols.map(n=>`<th class="num">${esc(n)}</th>`).join('')+(cols.length>1?'<th class="num">Total SOH</th>':'')+'</tr></thead><tbody>';
+  if(!f.length)h+=`<tr><td colspan="${cols.length+3}" class="empty">Tidak ada material yang cocok dengan filter.</td></tr>`;
+  f.forEach(m=>{h+=`<tr><td class="mono">${esc(m.mat)}</td><td class="spec">${esc(m.spec||'')}</td>`+cols.map(n=>`<td class="num mono">${cell(m.s[n]||0)}</td>`).join('')+(cols.length>1?`<td class="num mono"><b>${nf(tot(m))}</b></td>`:'')+'</tr>'});
+  h+='</tbody>';
+  if(f.length){h+='<tfoot><tr><td colspan="2">Total ('+f.length+' material)</td>'+cols.map(n=>`<td class="num mono">${nf(f.reduce((a,m)=>a+(m.s[n]||0),0))}</td>`).join('')+(cols.length>1?`<td class="num mono">${nf(f.reduce((a,m)=>a+tot(m),0))}</td>`:'')+'</tr></tfoot>'}
+  $('stbl').innerHTML=h;
+}
+$('v-dev').onclick=()=>{state.view='dev';render()};
+$('v-stock').onclick=()=>{state.view='stock';render()};
+$('sq').oninput=e=>{state.sq=e.target.value;renderStock()};
+$('ssite').onchange=e=>{state.ssite=e.target.value;renderStock()};
+$('shide').onchange=e=>{state.shide=e.target.checked;renderStock()};
+$('scopy').onclick=async()=>{
+  const v=state.stockView;if(!v)return;
+  const t=[['Material code','Spesifikasi',...v.cols,...(v.cols.length>1?['Total SOH']:[])].join('\t')].concat(v.f.map(m=>[m.mat,m.spec||'',...v.cols.map(n=>m.s[n]||0),...(v.cols.length>1?[v.tot(m)]:[])].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);flash('Tabel disalin. Tempel ke Excel.','toast')}catch(_){flash('Salin otomatis ditolak browser. Pilih tabel lalu salin manual.','err')}
+};
 function flash(m,c){const el=$('msg');el.className=c;el.textContent=m;setTimeout(()=>{el.textContent=''},6000)}
 
 // Upload a new workbook and rebuild
@@ -288,7 +353,7 @@ async function handleFile(f){
       const sites={};starts.forEach(([n,c])=>{const soh=row[c+1],git=row[c+2],sal=row[c+3];
         if([soh,git,sal].some(v=>v)||row[c+4])sites[n]={soh:soh||0,git:git||0,saldo:sal||0,so:null,dev:row[c+5]}});
       stock.push({mat:row[1],cls:row[6],part:row[2],spec:row[3],brand:row[5],sites});}
-    state.data={stock,daily:[],report};state.loaded=true;state.file=f.name;state.open.clear();render();
+    state.data={stock,daily:[],report,siteOrder:starts.map(s=>s[0])};state.loaded=true;state.file=f.name;state.open.clear();render();
     flash('File dimuat: '+stock.length+' material stok, '+report.length+' baris pemakaian.','toast');
   }catch(err){flash(err.message,'err')}
 }
