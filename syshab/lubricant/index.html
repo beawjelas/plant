@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oil &amp; Grease Control</title>
+<meta name="claude:search" content="Dasbor deviasi stok oli dan grease. Membandingkan pemakaian harian dari sheet Format Upload Oil dengan stok SOH dari DATA STOCK SYSHAB per material dan lokasi penyimpanan, lalu menampilkan selisihnya. Ada tab Sounding untuk mencatat stok fisik tangki secara manual dan membandingkannya. Halaman meminta file Excel OIL CONTROL diunggah lebih dulu, lalu menghitung deviasinya di browser. Mirip tabel pivot stok dan kontrol oli di Excel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: header + control strip, KPI row, deviation table as the main object, transactions below */
+:root{
+  --bg:#f4f4f4; --surface:#ffffff; --surface-2:#ececec; --line:#dadada; --fg:#1a1a1a; --muted:#656565;
+  --accent:#222222; --accent-soft:#e6e6e6; --accent-fg:#ffffff;
+  --bad:#b3261e; --bad-soft:#fbe4e1; --warn:#8a5a00; --warn-soft:#fbefd0; --good:#1f6f43; --good-soft:#dcf0e3;
+  --font:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e0e0e; --surface:#181818; --surface-2:#232323; --line:#333333; --fg:#ececec; --muted:#9a9a9a;
+  --accent:#e6e6e6; --accent-soft:#2a2a2a; --accent-fg:#101010;
+  --bad:#ff8b80; --bad-soft:#3d1f1d; --warn:#f0c15c; --warn-soft:#37300f; --good:#6fd29a; --good-soft:#16321f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e0e0e; --surface:#181818; --surface-2:#232323; --line:#333333; --fg:#ececec; --muted:#9a9a9a;
+  --accent:#e6e6e6; --accent-soft:#2a2a2a; --accent-fg:#101010;
+  --bad:#ff8b80; --bad-soft:#3d1f1d; --warn:#f0c15c; --warn-soft:#37300f; --good:#6fd29a; --good-soft:#16321f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.45;
+  padding-block:calc(24px + env(safe-area-inset-top,0px)) calc(48px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:15px;font-weight:600;margin:0}
+.sub{color:var(--muted);margin:2px 0 0}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.brand img{height:56px;width:auto;flex:none;display:block}
+header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;color:var(--fg);padding:7px 12px;font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+button,select,input{font:inherit;color:var(--fg)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:7px 12px;border-radius:6px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select,input[type=search]{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 10px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:26px;font-weight:600;margin-top:2px}
+.kpi .n{color:var(--muted);font-size:12px}
+.kpi.alert .v{color:var(--bad)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;min-width:0}
+.panel>.hd{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.scroll{overflow:auto;max-height:70vh}
+footer{text-align:center;color:var(--muted);font-size:13px;padding-top:4px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2);position:sticky;top:0;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+tbody tr.main{cursor:pointer}
+tbody tr.main:hover td{background:var(--surface-2)}
+tr.sub td{background:var(--surface-2);padding:6px 12px 10px 36px;font-size:13px}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:500;white-space:nowrap}
+.pill.short{background:var(--bad-soft);color:var(--bad)}
+.pill.nostock{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--good-soft);color:var(--good)}
+.pill.match{background:var(--accent-soft);color:var(--accent)}
+.dev{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.neg-t{color:var(--bad);font-weight:600}.pos-t{color:var(--good)}
+.spec{max-width:300px;color:var(--muted);font-size:13px}
+.note{padding:12px 14px;color:var(--muted);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.map{display:flex;flex-wrap:wrap;gap:10px 18px;padding:12px 14px;align-items:center}
+.map label{display:flex;gap:8px;align-items:center}
+.drop{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:48px 20px;margin:14px;border:2px dashed var(--line);border-radius:8px;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop strong{font-size:17px}.drop span:not(.btn){color:var(--muted);max-width:520px}
+.chk{display:inline-flex;gap:6px;align-items:center;padding:0 4px}
+tfoot td{font-weight:600;background:var(--surface-2)}
+.z{color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.form{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px 12px;padding:14px;align-items:end}
+.form>label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.form input:not([type=checkbox]),.form select,.form .save{display:block;height:38px;width:100%;min-width:0;max-width:100%;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:0 10px}
+.form input[type=date],.form input[type=time]{-webkit-appearance:none;appearance:none;line-height:36px;text-align:left}
+.form .s2{grid-column:span 2}.form .s3{grid-column:span 3}.form .s6{grid-column:span 6}
+.form>label.mix{grid-column:span 3;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:38px;border:1px solid var(--line);border-radius:6px;color:var(--fg)}
+.form:has(#sdMat2W[hidden]) .mat1{grid-column:1/-1}
+.form .act{grid-column:span 2}
+.form .save{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);cursor:pointer}
+@media (max-width:800px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .s2,.form .s3{grid-column:span 1}.form .s6,.form>label.mix,.form .note-f,.form .act{grid-column:1/-1}}
+#sderr{padding:0 14px 10px}
+.form .more{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;align-items:center}
+#sdMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;width:100%}
+#sdMore:empty{display:none}
+.mrow{display:flex;gap:8px;align-items:flex-end;min-width:0}
+.mrow .btn{width:38px;padding:0;flex:none}
+@media (max-width:800px){#sdMore{grid-template-columns:minmax(0,1fr)}}
+.mrow>label{flex:1;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);text-align:center;min-width:0}
+.mrow .btn,.form .more>.btn{height:38px}
+#sdRecap{min-width:900px}#sdRecap th,#sdRecap td{padding:8px 10px}#sdRecap th{white-space:normal;vertical-align:bottom}#sdRecap td:nth-child(3){min-width:220px}
+#panelSnd .hd>div:first-child{flex:1 1 300px}
+.form>label{text-align:center}.form input,.form select{text-align:center;text-align-last:center}
+.form input[type=date]::-webkit-date-and-time-value,.form input[type=time]::-webkit-date-and-time-value{text-align:center}
+#panelSnd .form input[type=date],#panelSnd .form input[type=time]{text-align:center}
+#sdRecap th,#sdRecap td,#sdHist th,#sdHist td{text-align:center;vertical-align:middle}
+.toast{color:var(--good);font-size:13px}
+.err{color:var(--bad);font-size:13px}
+@media (max-width:600px){.brand img{height:44px;width:auto}h1{font-size:19px}.kpi .v{font-size:22px}}
+@media (prefers-reduced-motion:no-preference){tbody tr.main td{transition:background .12s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <img src="data:image/png;base64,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" alt="Logo" width="38" height="56">
+    <div>
+      <h1>Oil &amp; Grease Control</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="seg" id="viewSeg" role="group" aria-label="Tampilan" hidden>
+      <button id="v-dev" type="button" aria-pressed="true">Cek Upload SYSHAB</button>
+      <button id="v-stock" type="button" aria-pressed="false">Tampilkan semua stok SOH</button>
+      <button id="v-snd" type="button" aria-pressed="false">Sounding</button>
+    </div>
+    <label class="btn" for="file" id="uploadLbl" hidden>Ganti file Excel</label>
+    <label class="btn" for="fileSoh" id="uploadSohLbl" hidden>Ganti file SOH</label>
+  </div>
+</header>
+<input id="file" type="file" accept=".xlsx,.xlsm,.xls" hidden>
+<input id="fileSoh" type="file" accept=".xlsx,.xlsm,.xls" hidden>
+<div id="msg" role="status"></div>
+<section id="gate" class="panel">
+  <label class="drop" for="file" id="drop">
+    <strong>Unggah file Excel terlebih dahulu</strong>
+    <span>Klik area ini atau tarik file .xlsx ke sini. File harus berisi sheet DATA STOCK SYSHAB dan Format Upload Oil.</span>
+    <span class="btn">Pilih file Excel</span>
+  </label>
+  <p class="note" style="display:block">Belum punya format yang benar? Unduh template Excel berisi data contoh dan petunjuk pengisian. <button class="btn dl-tpl" type="button" style="margin-left:6px">Unduh template Excel</button></p>
+</section>
+<section id="gateSnd" class="panel" hidden>
+  <label class="drop" for="fileSoh" id="dropSoh">
+    <strong>Unggah file SOH untuk Sounding</strong>
+    <span>Klik area ini atau tarik file Excel SOH ke sini (hasil ekspor stok SYSHAB per site, data mulai baris 3, Material code di kolom B). File ini terpisah dari file Format Upload Oil.</span>
+    <span class="btn">Pilih file SOH</span>
+  </label>
+</section>
+<div id="app" hidden>
+
+<div id="warn" class="panel note err" role="alert" hidden></div>
+
+<section class="kpis" id="kpis" aria-label="Ringkasan"></section>
+
+<section class="panel" id="panelDev" aria-labelledby="t1">
+  <div class="hd">
+    <div><h2 id="t1">Deviasi stok per material dan lokasi</h2>
+      <div class="sub" style="font-size:13px">Deviasi = stok SOH di DATA STOCK SYSHAB dikurangi total pemakaian pada sheet Format Upload Oil. Klik baris untuk melihat transaksinya.</div></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Cari material atau spesifikasi" aria-label="Cari">
+      <select id="floc" aria-label="Filter lokasi"></select>
+      <select id="fstat" aria-label="Filter status">
+        <option value="all">Semua status</option>
+        <option value="issue">Hanya yang bermasalah</option>
+        <option value="short">Stok kurang</option>
+        <option value="nostock">Tidak ada stok tercatat</option>
+        <option value="ok">Stok cukup</option>
+        <option value="match">Pas</option>
+      </select>
+      <button class="btn" id="copy">Salin tabel</button>
+    </div>
+  </div>
+  <div class="scroll"><table id="tbl"></table></div>
+</section>
+
+<section class="panel" id="panelMap">
+  <div class="hd"><h2>Pemetaan kode storage ke site stok</h2><span class="sub" style="font-size:13px">Sheet pemakaian memakai kode storage (ST015, ST029, LST01). DATA STOCK SYSHAB memakai nama site. Ubah jika pemetaannya berbeda.</span></div>
+  <div class="map" id="map"></div>
+</section>
+
+<section class="panel" id="panelTx">
+  <details>
+    <summary class="hd"><h2>Transaksi pemakaian</h2><span class="sub" id="txCount" style="font-size:13px"></span></summary>
+    <div class="scroll"><table id="tx" style="min-width:900px"></table></div>
+  </details>
+</section>
+
+<section class="panel" id="panelStock" hidden>
+  <div class="hd">
+    <div><h2>Semua stok SOH</h2>
+      <div class="sub" style="font-size:13px">Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.</div></div>
+    <div class="filters">
+      <input id="sq" type="search" placeholder="Cari material atau spesifikasi" aria-label="Cari material">
+      <select id="ssite" aria-label="Filter site"></select>
+      <label class="chk"><input type="checkbox" id="shide" checked> Sembunyikan material tanpa stok</label>
+      <button class="btn" id="scopy" type="button">Salin tabel</button>
+    </div>
+  </div>
+  <div class="scroll"><table id="stbl" style="min-width:0"></table></div>
+</section>
+
+<div id="panelSnd" hidden style="display:flex;flex-direction:column;gap:20px">
+  <section class="panel" id="panelSndMap">
+    <div class="hd"><h2>Pemetaan kode storage ke site stok</h2><span class="sub" style="font-size:13px" id="sdFileInfo"></span></div>
+    <div class="map" id="sdMap"></div>
+  </section>
+  <section class="panel">
+    <div class="hd"><div><h2>Input data sounding</h2><div class="sub" style="font-size:13px" id="sdInfo">Data tersimpan di browser perangkat ini saja. Salin riwayat secara berkala sebagai cadangan.</div></div></div>
+    <div class="form">
+      <label class="s2">Tanggal<input id="sdDate" type="date"></label>
+      <label class="s2">Jam<input id="sdTime" type="time"></label>
+      <label class="s2">Storage<select id="sdLoc"></select></label>
+      <label class="s3">Nama tangki<input id="sdTank" placeholder="misal T1"></label>
+      <label class="mix"><input id="sdMix" type="checkbox"> Tangki campuran</label>
+      <label class="s6 mat1">Material code<select id="sdMat"></select></label>
+      <label class="s6" id="sdMat2W" hidden>Material code campuran<select id="sdMat2"></select></label>
+      <div class="more" id="sdMoreW" hidden><div id="sdMore"></div><button class="btn" id="sdAddMat" type="button">+ Tambah material code</button></div>
+      <label class="s2">Tinggi (cm)<input id="sdCm" inputmode="decimal"></label>
+      <label class="s2">Volume Sounding<input id="sdVol" inputmode="decimal" placeholder="misal 1500"></label>
+      <label class="s6 note-f">Keterangan<input id="sdNote"></label>
+      <div class="act"><button class="save" id="sdAdd" type="button">Simpan data</button></div>
+    </div>
+    <div id="sderr" class="err" role="alert"></div>
+  </section>
+  <section class="panel">
+    <div class="hd"><div><h2>Sounding vs SYSHAB</h2><div class="sub" style="font-size:13px">Input terakhir tiap tangki, dijumlahkan per storage dan material. Tangki campuran membandingkan volume dengan gabungan SOH semua materialnya, termasuk tangki murni bermaterial sama di storage itu. Selisih = volume sounding dikurangi stok SOH. Minus berarti fisik lebih sedikit.</div></div><div class="filters"><button class="btn" id="sdXls" type="button">Export Excel</button><button class="btn" id="sdCopyR" type="button">Salin rekap</button></div></div>
+    <div class="scroll"><table id="sdRecap"></table></div>
+  </section>
+  <section class="panel">
+    <div class="hd"><h2>Riwayat input</h2><div class="filters"><button class="btn" id="sdCopyH" type="button">Salin riwayat</button><button class="btn" id="sdClearAll" type="button" style="min-width:150px">Hapus semua riwayat</button><button class="btn" id="sdToggle" type="button" aria-expanded="false" aria-controls="sdHistBox" style="min-width:120px">Tampilkan</button></div></div>
+    <div class="scroll" id="sdHistBox" hidden><table id="sdHist"></table></div>
+  </section>
+</div>
+</div>
+<footer>&copy; beawjelas</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const DATA={stock:[],daily:[],report:[]};
+const LOCS=['ST015','ST029','LST01'];
+const state={view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'LS 6D4'},loc:'all',st:'all',q:'',open:new Set(),file:''};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>new Intl.NumberFormat('id-ID').format(n);
+const rnd=n=>Math.round(n*1000)/1000;
+// Angka boleh pakai koma atau titik desimal. null = tidak terbaca (termasuk "1.500", yang bisa berarti 1500 atau 1,5).
+function parseNum(v){
+  if(typeof v==='number')return v;
+  const t=String(v??'').trim();
+  if(!/^-?\d+([.,]\d+)?$/.test(t)||/[.,]\d{3}$/.test(t))return null;
+  return Number(t.replace(',','.'));
+}
+const xl=v=>typeof v==='number'?String(v).replace('.',','):typeof v==='string'?v.replace(/[\t\r\n]+/g,' '):v;
+const sStock=()=>state.soh?state.soh.stock:state.data.stock;
+const sSites=()=>[...new Set(sStock().flatMap(r=>Object.keys(r.sites)))].sort();
+function sIndex(){const m={};sStock().forEach(r=>{(m[r.mat]=m[r.mat]||[]).push(r)});return m}
+const siteList=()=>[...new Set(state.data.stock.flatMap(r=>Object.keys(r.sites)))].sort();
+function normDate(v){
+  if(v==null||v==='')return '';
+  if(typeof v==='number'){
+    if(v>=19000101&&v<=99991231)return String(v);
+    const d=new Date(Math.round((v-25569)*86400000));
+    return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0');
+  }
+  const t=String(v).trim();let m;
+  if(/^\d{8}$/.test(t))return t;
+  if(m=t.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/))return m[1]+m[2].padStart(2,'0')+m[3].padStart(2,'0');
+  if(m=t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/))return m[3]+m[2].padStart(2,'0')+m[1].padStart(2,'0');
+  return t;
+}
+function normTime(v){
+  if(typeof v==='number'&&v>=0&&v<1){const m=Math.round(v*1440);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+  return String(v??'');
+}
+const fmtDate=s=>{s=String(s||'');return s.length===8?s.slice(6)+'/'+s.slice(4,6)+'/'+s.slice(0,4):s};
+const STAT={short:'Stok kurang',nostock:'Tidak ada stok tercatat',ok:'Stok cukup',match:'Pas'};
+
+function stockIndex(){
+  const m={};
+  state.data.stock.forEach(r=>{(m[r.mat]=m[r.mat]||[]).push(r)});
+  return m;
+}
+function compute(){
+  const idx=stockIndex();
+  const tx=state.data.report;
+  const g={};
+  tx.forEach(t=>{
+    const k=t.mat+'|'+t.loc;
+    (g[k]=g[k]||{mat:t.mat,loc:t.loc,qty:0,tx:[]});
+    g[k].qty+=Number(t.qty)||0; g[k].tx.push(t);
+  });
+  const rows=Object.values(g).map(r=>{
+    const recs=idx[r.mat]||[];
+    const site=state.map[r.loc]||'';
+    let spec='',soh=null;
+    recs.forEach(x=>{ if(!spec&&x.spec)spec=x.spec; const sv=x.sites[site]; if(sv)soh=(soh??0)+(Number(sv.soh)||0); });
+    r.qty=rnd(r.qty); if(soh!==null)soh=rnd(soh);
+    const dev=rnd((soh??0)-r.qty);
+    const status=soh===null?'nostock':dev<0?'short':dev===0?'match':'ok';
+    return {...r,site,spec,soh,dev,status};
+  });
+  rows.sort((a,b)=>a.dev-b.dev||String(a.mat).localeCompare(String(b.mat)));
+  return {rows,tx};
+}
+function filtered(rows){
+  const q=state.q.trim().toLowerCase();
+  return rows.filter(r=>
+    (state.loc==='all'||r.loc===state.loc)&&
+    (state.st==='all'||(state.st==='issue'?(r.status==='short'||r.status==='nostock'):r.status===state.st))&&
+    (!q||(r.mat+' '+r.spec).toLowerCase().includes(q)));
+}
+function render(){
+  const sv=state.view==='stock', snd=state.view==='snd', sndReady=!!state.soh||state.loaded;
+  $('gate').hidden=snd||state.loaded;$('gateSnd').hidden=!snd||sndReady;
+  $('app').hidden=snd?!sndReady:!state.loaded;
+  $('uploadLbl').hidden=snd||!state.loaded;$('uploadSohLbl').hidden=!snd||!sndReady;$('viewSeg').hidden=false;
+  ['kpis','panelDev','panelMap','panelTx'].forEach(i=>$(i).hidden=sv||snd);$('panelSnd').hidden=!snd;if(sv||snd)$('warn').hidden=true;$('panelStock').hidden=!sv;
+  $('v-dev').setAttribute('aria-pressed',!sv&&!snd);$('v-stock').setAttribute('aria-pressed',sv);$('v-snd').setAttribute('aria-pressed',snd);
+  if(snd){if(sndReady)renderSnd();else $('subtitle').textContent='Unggah file SOH untuk membandingkan dengan sounding';return}
+  if(!state.loaded){$('subtitle').textContent='Unggah file Excel untuk menghitung deviasi stok';return}
+  if(sv){renderStock();return}
+  const {rows,tx}=compute(); const f=filtered(rows);
+  const dates=[...new Set(tx.map(t=>t.date))].sort().map(fmtDate);
+  $('subtitle').textContent='Format Upload Oil vs DATA STOCK SYSHAB · tanggal '+(dates.join(', ')||'-')+' · '+state.file;
+  const bad=rows.filter(r=>r.dev<0);
+  const total=rnd(rows.reduce((a,r)=>a+r.qty,0));
+  const neg=rnd(bad.reduce((a,r)=>a+r.dev,0));
+  $('kpis').innerHTML=
+   kpi('Transaksi',nf(tx.length),'baris pada sheet')+
+   kpi('Total pemakaian',nf(total),rows.length+' kombinasi material dan lokasi')+
+   kpi('Kombinasi bermasalah',bad.length+' dari '+rows.length,rows.filter(r=>r.status==='nostock').length+' tidak ada stok tercatat',bad.length?'alert':'')+
+   kpi('Total deviasi negatif',nf(neg),'kekurangan stok dibanding pemakaian',neg<0?'alert':'');
+  const sites=siteList(),warn=[];
+  const lost=[...new Set(rows.filter(r=>!sites.includes(r.site)).map(r=>r.loc))];
+  if(lost.length)warn.push('<div>Storage '+esc(lost.join(', '))+' belum cocok dengan site mana pun di file ini, jadi stoknya tidak terhitung. Pilih site-nya di bagian "Pemetaan kode storage ke site stok".</div>');
+  const b=state.bad||[];
+  if(b.length)warn.push('<div>'+b.length+' angka tidak terbaca dan dihitung 0. Perbaiki di Excel lalu unggah ulang. '+b.slice(0,10).map(esc).join('; ')+(b.length>10?'; dan '+(b.length-10)+' lainnya':'')+'</div>');
+  $('warn').innerHTML=warn.join('');$('warn').hidden=!warn.length;
+  // filter options
+  const locs=[...new Set(rows.map(r=>r.loc))].sort();
+  const cur=state.loc;
+  $('floc').innerHTML='<option value="all">Semua lokasi</option>'+locs.map(l=>`<option value="${esc(l)}">${esc(l)} (${esc(siteList().includes(state.map[l])?state.map[l]:'?')})</option>`).join('');
+  $('floc').value=locs.includes(cur)?cur:'all'; state.loc=$('floc').value;
+  // table
+  let h='<thead><tr><th>Material code</th><th>Spesifikasi</th><th>Storage</th><th>Site stok</th><th class="num">Pemakaian</th><th class="num">Stok SOH</th><th class="num">Deviasi</th><th>Status</th></tr></thead><tbody>';
+  if(!f.length) h+='<tr><td colspan="8" class="empty">Tidak ada baris yang cocok dengan filter.</td></tr>';
+  f.forEach(r=>{
+    const k=r.mat+'|'+r.loc, open=state.open.has(k);
+    h+=`<tr class="main" data-k="${esc(k)}" tabindex="0" aria-expanded="${open}"><td class="mono">${esc(r.mat)}</td><td class="spec">${esc(r.spec||'Tidak ada di DATA STOCK SYSHAB')}</td><td class="mono">${esc(r.loc)}</td><td>${siteList().includes(r.site)?esc(r.site):'<span class="z">belum dipetakan</span>'}</td><td class="num mono">${nf(r.qty)}</td><td class="num mono">${r.soh===null?'<span style="color:var(--muted)">tidak ada</span>':nf(r.soh)}</td>
+    <td class="num"><div class="dev"><span class="mono ${r.dev<0?'neg-t':'pos-t'}">${nf(r.dev)}</span></div></td>
+    <td><span class="pill ${r.status}">${STAT[r.status]}</span></td></tr>`;
+    if(open) h+=`<tr class="sub"><td colspan="8">${r.tx.map(t=>`<span class="mono">${fmtDate(t.date)} ${esc(t.time)}</span> · ${esc(t.unit)} · ${esc(t.comp)} · <b class="mono">${nf(t.qty)}</b>`).join('<br>')}</td></tr>`;
+  });
+  $('tbl').innerHTML=h+'</tbody>';
+  // map
+  $('map').innerHTML=LOCS.concat(locs.filter(l=>!LOCS.includes(l))).filter((v,i,a)=>a.indexOf(v)===i).map(l=>{
+    const sites=[...new Set(state.data.stock.flatMap(r=>Object.keys(r.sites)))].sort();
+    return `<label><span class="mono">${esc(l)}</span> →<select data-loc="${esc(l)}">${['',...sites].map(s=>`<option value="${esc(s)}"${state.map[l]===s?' selected':''}>${esc(s)||'(belum dipetakan)'}</option>`).join('')}</select></label>`}).join('');
+  const used={};locs.forEach(l=>{const s=state.map[l];if(s)(used[s]=used[s]||[]).push(l)});
+  const dups=Object.entries(used).filter(([,a])=>a.length>1);
+  if(dups.length)$('map').insertAdjacentHTML('beforeend','<div class="err" role="alert">Peringatan: '+dups.map(([s,a])=>esc(a.join(' dan '))+' dipetakan ke site yang sama ('+esc(s)+'), sehingga stok SOH site ini terhitung ganda.').join(' ')+'</div>');
+  // tx
+  $('txCount').textContent=tx.length+' baris';
+  const daily=false;
+  $('tx').innerHTML='<thead><tr><th>Unit</th><th>Tanggal</th><th>Jam</th><th>Komponen</th>'+(daily?'<th>Aktivitas</th><th>Shift</th>':'')+'<th>Storage</th><th class="num">Hm/Km</th><th>Material code</th><th class="num">Qty</th></tr></thead><tbody>'+
+   tx.map(t=>`<tr><td class="mono">${esc(t.unit)}</td><td class="mono">${fmtDate(t.date)}</td><td class="mono">${esc(t.time)}</td><td class="mono">${esc(t.comp)}</td>${daily?`<td>${esc(t.act||'')} <span style="color:var(--muted)">${esc(t.pm||'')}</span></td><td>${esc(t.shift||'')}</td>`:''}<td class="mono">${esc(t.loc)}</td><td class="num mono">${typeof t.hm==='number'?nf(t.hm):esc(t.hm??'')}</td><td class="mono">${esc(t.mat)}</td><td class="num mono">${nf(t.qty)}</td></tr>`).join('')+'</tbody>';
+}
+const kpi=(l,v,n,c)=>`<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v mono">${v}</div><div class="n">${n}</div></div>`;
+
+// events
+$('q').oninput=e=>{state.q=e.target.value;render()};
+$('floc').onchange=e=>{state.loc=e.target.value;render()};
+$('fstat').onchange=e=>{state.st=e.target.value;render()};
+$('tbl').addEventListener('click',e=>{const tr=e.target.closest('tr.main');if(!tr)return;const k=tr.dataset.k;state.open.has(k)?state.open.delete(k):state.open.add(k);render()});
+$('tbl').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.main')){e.preventDefault();e.target.click()}});
+$('sdMap').addEventListener('change',e=>{const s=e.target.closest('select');if(s){state.map[s.dataset.loc]=s.value;renderSnd()}});
+$('map').addEventListener('change',e=>{const s=e.target.closest('select');if(s){state.map[s.dataset.loc]=s.value;render()}});
+$('copy').onclick=async()=>{
+  const {rows}=compute(); const f=filtered(rows);
+  const t=['Material code\tSpesifikasi\tStorage\tSite\tPemakaian\tSOH\tDeviasi\tStatus'].concat(f.map(r=>[r.mat,xl(r.spec),r.loc,siteList().includes(r.site)?r.site:'',xl(r.qty),xl(r.soh??''),xl(r.dev),STAT[r.status]].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);flash('Tabel disalin. Tempel ke Excel.','toast')}catch(_){flash('Salin otomatis ditolak browser. Pilih tabel lalu salin manual.','err')}
+};
+// Semua stok SOH
+function stockTable(){
+  const mats={},order=[],sites=[];
+  state.data.stock.forEach(r=>{
+    const m=mats[r.mat]||(mats[r.mat]={mat:r.mat,spec:r.spec,brand:r.brand,s:{},git:0},order.push(r.mat),mats[r.mat]);
+    if(!m.spec)m.spec=r.spec;
+    Object.entries(r.sites).forEach(([n,v])=>{if(!sites.includes(n))sites.push(n);m.s[n]=(m.s[n]||0)+(Number(v.soh)||0);m.git+=Number(v.git)||0});
+  });
+  const so=state.data.siteOrder||[];
+  const active=sites.filter(n=>order.some(k=>mats[k].s[n]>0)).sort((a,b)=>{const x=so.indexOf(a),y=so.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+  return {rows:order.map(k=>mats[k]),sites:active};
+}
+function renderStock(){
+  const {rows,sites}=stockTable();
+  $('subtitle').textContent='Semua stok SOH · DATA STOCK SYSHAB · '+state.file;
+  $('ssite').innerHTML='<option value="all">Semua site</option>'+sites.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(!sites.includes(state.ssite))state.ssite='all';$('ssite').value=state.ssite;
+  const cols=state.ssite==='all'?sites:[state.ssite],q=state.sq.trim().toLowerCase();
+  const tot=m=>rnd(cols.reduce((a,n)=>a+(m.s[n]||0),0));
+  const f=rows.filter(m=>(!q||(m.mat+' '+(m.spec||'')).toLowerCase().includes(q))&&(!state.shide||tot(m)>0));
+  state.stockView={f,cols,tot};
+  const cell=v=>v>0?nf(v):'<span class="z">0</span>';
+  let h='<thead><tr><th>Material code</th><th>Spesifikasi</th>'+cols.map(n=>`<th class="num">${esc(n)}</th>`).join('')+(cols.length>1?'<th class="num">Total SOH</th>':'')+'</tr></thead><tbody>';
+  if(!f.length)h+=`<tr><td colspan="${cols.length+3}" class="empty">Tidak ada material yang cocok dengan filter.</td></tr>`;
+  f.forEach(m=>{h+=`<tr><td class="mono">${esc(m.mat)}</td><td class="spec">${esc(m.spec||'')}</td>`+cols.map(n=>`<td class="num mono">${cell(m.s[n]||0)}</td>`).join('')+(cols.length>1?`<td class="num mono"><b>${nf(tot(m))}</b></td>`:'')+'</tr>'});
+  h+='</tbody>';
+  if(f.length){h+='<tfoot><tr><td colspan="2">Total ('+f.length+' material)</td>'+cols.map(n=>`<td class="num mono">${nf(f.reduce((a,m)=>a+(m.s[n]||0),0))}</td>`).join('')+(cols.length>1?`<td class="num mono">${nf(f.reduce((a,m)=>a+tot(m),0))}</td>`:'')+'</tr></tfoot>'}
+  $('stbl').innerHTML=h;
+}
+$('v-dev').onclick=()=>{state.view='dev';render()};
+$('v-stock').onclick=()=>{state.view='stock';render()};
+$('sq').oninput=e=>{state.sq=e.target.value;renderStock()};
+$('ssite').onchange=e=>{state.ssite=e.target.value;renderStock()};
+$('shide').onchange=e=>{state.shide=e.target.checked;renderStock()};
+$('scopy').onclick=async()=>{
+  const v=state.stockView;if(!v)return;
+  const t=[['Material code','Spesifikasi',...v.cols,...(v.cols.length>1?['Total SOH']:[])].join('\t')].concat(v.f.map(m=>[m.mat,xl(m.spec||''),...v.cols.map(n=>xl(rnd(m.s[n]||0))),...(v.cols.length>1?[xl(v.tot(m))]:[])].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);flash('Tabel disalin. Tempel ke Excel.','toast')}catch(_){flash('Salin otomatis ditolak browser. Pilih tabel lalu salin manual.','err')}
+};
+let flashT;function flash(m,c){const el=$('msg');el.className=c;el.textContent=m;clearTimeout(flashT);flashT=setTimeout(()=>{el.textContent=''},6000)}
+
+// Data sounding manual
+const SKEY='sounding-syshab-v1';
+let snd=[];
+try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');if(Array.isArray(v))snd=v}catch(_){}
+function saveSnd(){try{localStorage.setItem(SKEY,JSON.stringify(snd));return true}catch(_){$('sdInfo').textContent='Browser menolak penyimpanan. Data hilang saat halaman ditutup, jadi salin riwayat sebelum keluar.';return false}}
+function sndRecap(){
+  const last={};
+  [...snd].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time)).forEach(x=>{last[x.loc+'|'+(x.tank?'t:'+x.tank.toLowerCase():'m:'+x.mat)]=x});
+  // Tangki yang berbagi material di storage yang sama digabung jadi satu kelompok
+  let g=[];
+  Object.values(last).forEach(x=>{
+    const n={loc:x.loc,mats:new Set(matsOf(x)),vol:x.vol,tanks:[x.tank||'-'],cms:[x.cm??''],dates:[x.date],mix:!!x.mat2};
+    g=g.filter(r=>{
+      if(r.loc!==n.loc||![...r.mats].some(m=>n.mats.has(m)))return true;
+      r.mats.forEach(m=>n.mats.add(m));n.vol+=r.vol;n.tanks.push(...r.tanks);n.cms.push(...r.cms);n.dates.push(...r.dates);n.mix=n.mix||r.mix;return false});
+    g.push(n);
+  });
+  const idx=sIndex();
+  return g.map(r=>{
+    const mats=[...r.mats].sort();let soh=null;mats.flatMap(m=>idx[m]||[]).forEach(m=>{const v=m.sites[state.map[r.loc]];if(v)soh=(soh??0)+(Number(v.soh)||0)});
+    const vol=rnd(r.vol),has=soh!==null;
+    const dates=[...new Set(r.dates)].sort().map(d=>fmtDate(normDate(d)));
+    const spec=mats.map(m=>(idx[m]||[]).find(x=>x.spec)?.spec||'-').join(' + ');
+    const cm=r.cms.length===1?r.cms[0]:r.cms.every(c=>c==='')?'':r.cms.map(c=>c===''?'-':xl(c)).join(' / ');
+    return {...r,cm,spec,mat:mats.join(' + '),kind:r.mix?'CAMPURAN':'Murni',vol,soh:has?rnd(soh):null,d1:has?rnd(vol-soh):null,dates};
+  });
+}
+const R_HEAD=['Storage','Material code','Spesifikasi','Jenis','Tangki','Tanggal','Tinggi (cm)','Volume Sounding','Stok SOH','Selisih vs SOH'];
+const rCells=r=>[r.loc,r.mat,r.spec,r.kind,r.tanks.join(', '),r.dates.join(', '),r.cm,r.vol,r.soh,r.d1];
+const H_HEAD=['Tanggal','Jam','Storage','Material code','Material campuran','Tangki','Tinggi (cm)','Volume Sounding','Keterangan'];
+const hCells=x=>[fmtDate(normDate(x.date)),x.time,x.loc,x.mat,[x.mat2,x.mat3,...(x.more||[])].filter(Boolean).join(' + '),x.tank,x.cm,x.vol,x.note];
+function sndTable(head,rows,empty){
+  const cell=v=>v===null||v===''?'<td class="z">-</td>':typeof v==='number'?`<td class="num mono${v<0?' neg-t':''}">${nf(v)}</td>`:`<td>${esc(v)}</td>`;
+  return '<thead><tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+(rows.length?rows.map(c=>'<tr>'+c.map(x=>x&&x.html?x.html:cell(x)).join('')+'</tr>').join(''):`<tr><td colspan="${head.length}" class="empty">${empty}</td></tr>`)+'</tbody>';
+}
+// Material per storage: yang ada stoknya di site storage itu, dipakai dari storage itu, atau pernah disounding di sana
+function matsFor(loc){
+  const site=state.map[loc],spec=new Map(sStock().map(m=>[String(m.mat),m.spec||'']));
+  const list=new Set([
+    ...sStock().filter(m=>Number(m.sites[site]?.soh)>0).map(m=>String(m.mat)),
+    ...state.data.report.filter(t=>t.loc===loc).map(t=>String(t.mat)),
+    ...snd.filter(x=>x.loc===loc).flatMap(x=>[x.mat,x.mat2,x.mat3,...(x.more||[])]).filter(Boolean)]);
+  return [...list].filter(m=>spec.has(m)).sort().map(m=>[m,spec.get(m)]);
+}
+let moreMats=[],matList=[];
+function renderMore(){
+  const opts=matList.map(([m,sp])=>`<option value="${esc(m)}">${esc(m+(sp?' · '+sp:''))}</option>`).join('');
+  $('sdMore').innerHTML=moreMats.map((_,i)=>`<div class="mrow"><label>Material code campuran ${i+3}<select data-i="${i}"><option value="">Pilih material</option>${opts}</select></label><button class="btn" type="button" data-rm="${i}" aria-label="Hapus material ${i+3}" title="Hapus">✕</button></div>`).join('');
+  $('sdMore').querySelectorAll('select').forEach(el=>{el.value=moreMats[el.dataset.i]||''});
+  $('sdMoreW').hidden=!$('sdMix').checked;
+}
+$('sdMore').addEventListener('change',e=>{const el=e.target.closest('select');if(el)moreMats[el.dataset.i]=el.value});
+$('sdMore').addEventListener('click',e=>{const b=e.target.closest('button[data-rm]');if(!b)return;moreMats.splice(+b.dataset.rm,1);renderMore()});
+$('sdAddMat').onclick=()=>{moreMats.push('');renderMore()};
+// Isi otomatis: material terakhir untuk tangki ini, atau satu-satunya material di storage
+function fillMats(keep=true){
+  const loc=$('sdLoc').value,list=matsFor(loc),tank=$('sdTank').value.trim().toLowerCase();
+  const prev=tank&&[...snd].reverse().find(x=>x.loc===loc&&x.tank.toLowerCase()===tank);
+  const cur=keep?$('sdMat').value:'';
+  $('sdMat').innerHTML=`<option value="">${list.length?'Pilih material':'Tidak ada material di storage ini'}</option>`+list.map(([m,sp])=>`<option value="${esc(m)}">${esc(m+(sp?' · '+sp:''))}</option>`).join('');
+  const has=m=>list.some(x=>x[0]===m);
+  $('sdMat').value=has(cur)?cur:prev&&has(prev.mat)?prev.mat:list.length===1?list[0][0]:'';
+  const cur2=keep?$('sdMat2').value:'';
+  if(!keep)$('sdMix').checked=!!(prev&&prev.mat2);
+  $('sdMat2').innerHTML='<option value="">Pilih material kedua</option>'+list.map(([m,sp])=>`<option value="${esc(m)}">${esc(m+(sp?' · '+sp:''))}</option>`).join('');
+  $('sdMat2').value=has(cur2)?cur2:prev&&has(prev.mat2)?prev.mat2:'';
+  matList=list;
+  moreMats=keep?moreMats.map(m=>has(m)?m:''):(prev?[prev.mat3,...(prev.more||[])].filter(m=>m&&has(m)):[]);
+  $('sdMat2W').hidden=!$('sdMix').checked;renderMore();
+}
+$('sdMix').onchange=()=>{if(!$('sdMix').checked)moreMats=[];$('sdMat2W').hidden=!$('sdMix').checked;renderMore()};
+const matsOf=x=>[x.mat,x.mat2,x.mat3,...(x.more||[])].filter(Boolean);
+$('sdLoc').onchange=()=>fillMats(false);
+$('sdTank').onchange=()=>{
+  const t=$('sdTank').value.trim().toLowerCase(),p=t&&[...snd].reverse().find(x=>x.loc===$('sdLoc').value&&x.tank.toLowerCase()===t);
+  if(p){$('sdMat').value=p.mat;$('sdMat2').value=p.mat2||'';$('sdMix').checked=!!p.mat2;$('sdMat2W').hidden=!p.mat2;moreMats=p.mat2?[p.mat3,...(p.more||[])].filter(Boolean):[];renderMore()}
+};
+function renderSndMap(locs){
+  const sites=sSites(),all=LOCS.concat(locs).filter((v,i,a)=>a.indexOf(v)===i);
+  $('sdMap').innerHTML=all.map(l=>`<label><span class="mono">${esc(l)}</span> →<select data-loc="${esc(l)}">${['',...sites].map(x=>`<option value="${esc(x)}"${state.map[l]===x?' selected':''}>${esc(x)||'(belum dipetakan)'}</option>`).join('')}</select></label>`).join('');
+  const lost=all.filter(l=>!sites.includes(state.map[l]));
+  if(lost.length)$('sdMap').insertAdjacentHTML('beforeend','<div class="err" role="alert">Storage '+esc(lost.join(', '))+' belum cocok dengan site di file SOH, jadi stoknya tidak terhitung.</div>');
+  $('sdFileInfo').textContent=(state.soh?'File SOH: '+state.soh.file+' · '+state.soh.stock.length+' material':'Memakai stok dari file Excel utama');
+}
+function renderSnd(){
+  $('subtitle').textContent='Data sounding manual · SOH: '+(state.soh?state.soh.file:state.file);
+  const locs=[...new Set([...LOCS,...state.data.report.map(t=>t.loc)])],cur=$('sdLoc').value;
+  $('sdLoc').innerHTML=locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');if(locs.includes(cur))$('sdLoc').value=cur;
+  renderSndMap(locs);
+  fillMats();
+  if(!$('sdDate').value){const d=new Date();$('sdDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  $('sdRecap').innerHTML=sndTable(R_HEAD,sndRecap().map(rCells),'Belum ada data sounding. Isi formulir di atas.');
+  const hist=[...snd].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  $('sdHist').innerHTML=sndTable([...H_HEAD,''],hist.map(x=>[...hCells(x),{html:`<td><button class="btn" type="button" data-id="${esc(x.id)}">Hapus</button></td>`}]),'Belum ada input.');
+}
+$('sdAdd').onclick=()=>{
+  const v=i=>$(i).value.trim(),mat=v('sdMat'),mat2=$('sdMix').checked?v('sdMat2'):'',more=$('sdMix').checked?moreMats.filter(Boolean):[],vol=parseNum(v('sdVol')),cm=parseNum(v('sdCm'));
+  const err=!v('sdDate')?'Isi tanggal.':!mat?'Isi material code.':!sStock().some(m=>String(m.mat)===mat)?'Material code tidak ada di file SOH. Pilih dari daftar.':$('sdMix').checked&&(!mat2||mat2===mat)?'Pilih material kedua yang berbeda.':more.length&&new Set([mat,mat2,...more]).size!==2+more.length?'Material code dalam satu tangki campuran harus berbeda semua.':!v('sdTank')?'Isi nama tangki. Setiap tangki harus punya nama agar tidak saling menimpa.':vol===null||vol<0?'Volume harus angka, tanpa pemisah ribuan. Tulis 1500, bukan 1.500.':v('sdCm')===''?'Isi tinggi sounding (cm).':cm===null||cm<0?'Tinggi sounding harus angka, tanpa pemisah ribuan.':'';
+  $('sderr').textContent=err;if(err){$('msg').textContent='';return}
+  snd.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:v('sdDate'),time:v('sdTime'),loc:v('sdLoc'),mat,mat2,more,tank:v('sdTank'),cm,vol,note:v('sdNote')});
+  $('sdMix').checked=false;$('sdMat2').value='';moreMats=[];renderMore();$('sdMat2W').hidden=true;const ok=saveSnd();['sdMat','sdTank','sdCm','sdVol','sdNote'].forEach(i=>$(i).value='');renderSnd();
+  flash(ok?'Data sounding disimpan.':'Data masuk tabel, tapi tidak tersimpan permanen.',ok?'toast':'err');
+};
+document.addEventListener('click',e=>{document.querySelectorAll('#sdHist button[data-id]').forEach(x=>{if(x!==e.target&&x.textContent==='Yakin hapus?')x.textContent='Hapus'})});
+$('sdHist').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+  if(b.textContent==='Hapus'){b.textContent='Yakin hapus?';return}
+  snd=snd.filter(x=>x.id!==b.dataset.id);saveSnd();renderSnd()});
+async function copyRows(head,rows){
+  const t=[head,...rows].map(c=>c.map(x=>xl(x??'')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(t);flash('Tabel disalin. Tempel ke Excel.','toast')}catch(_){flash('Salin otomatis ditolak browser. Pilih tabel lalu salin manual.','err')}
+}
+$('sdCopyR').onclick=()=>copyRows(R_HEAD,sndRecap().map(rCells));
+$('sdToggle').onclick=()=>{const o=$('sdHistBox').hidden;$('sdHistBox').hidden=!o;$('sdToggle').textContent=o?'Sembunyikan':'Tampilkan';$('sdToggle').setAttribute('aria-expanded',o)};
+$('sdXls').onclick=async()=>{
+  const sites=sSites(),head=['Storage','Site',...R_HEAD.slice(1)];
+  const data=sndRecap().map(r=>{const [loc,...rest]=rCells(r),site=state.map[r.loc];return [loc,sites.includes(site)?site:'belum dipetakan',...rest]});
+  if(!data.length){flash('Belum ada data rekap untuk diekspor.','err');return}
+  if(!window.XLSX){flash('Library Excel belum termuat. Periksa koneksi lalu coba lagi.','err');return}
+  try{
+    const ws=XLSX.utils.aoa_to_sheet([head,...data]);
+    ws['!cols']=head.map((h,i)=>({wch:Math.min(60,Math.max(h.length,...data.map(r=>String(r[i]??'').length))+2)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Sounding vs SYSHAB');
+    const d=new Date(),name='Sounding vs SYSHAB '+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx';
+    let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){}
+    if(dl)await dl.save({filename:name,data:new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))});
+    else XLSX.writeFile(wb,name);
+    flash('File Excel dibuat: '+name,'toast');
+  }catch(e){if(e&&e.code==='declined')return;flash('Export gagal: '+((e&&(e.message||e.code))||'error'),'err')}
+};
+$('sdCopyH').onclick=()=>copyRows(H_HEAD,snd.map(hCells));
+$('v-snd').onclick=()=>{state.view='snd';render()};
+
+// Upload a new workbook and rebuild
+const TPL_URL='Template OIL & GREASE CONTROL.xlsx';
+async function downloadTemplate(){
+  const name='Template OIL & GREASE CONTROL.xlsx';
+  try{
+    let u;
+    try{
+      const res=await fetch(encodeURIComponent(TPL_URL));
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      u=new Uint8Array(await res.arrayBuffer());
+    }catch(_){
+      flash('File template tidak ditemukan. Letakkan "'+TPL_URL+'" di folder yang sama dengan halaman ini dan buka lewat hosting (bukan file:// langsung).','err');
+      return;
+    }
+    let dl=null;
+    try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){dl=null}
+    if(dl){
+      try{await dl.save({filename:name,data:u});flash('Template disimpan.','toast')}
+      catch(e){if(e&&e.code==='declined')return;flash('Template tidak dapat disimpan di sini ('+((e&&e.code)||'error')+'). Buka file HTML langsung di browser.','err')}
+      return;
+    }
+    const url=URL.createObjectURL(new Blob([u],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);flash('Template diunduh.','toast');
+  }catch(err){flash('Template gagal diunduh: '+err.message,'err')}
+}
+document.querySelectorAll('.dl-tpl').forEach(b=>b.onclick=downloadTemplate);
+const tm=v=>typeof v==='string'?v.trim():v;
+const normLoc=v=>typeof v==='string'?v.replace(/\s+/g,'').toUpperCase():v;
+function parseStock(stockRows,num,label){
+  const sr=stockRows[0]||[],stock=[];
+  const starts=[];for(let c=8;c<sr.length;c+=6){if(sr[c]&&!/^Total/.test(sr[c]))starts.push([String(sr[c]).replace(/ SITE MTA-GBP( HO)?/,'').trim(),c])}
+  if(!starts.length)throw new Error('Blok site tidak terbaca di baris 1 '+label+'. Periksa susunan kolom sesuai template.');
+  for(let r=2;r<stockRows.length;r++){const row=stockRows[r];if(!row||!row[1])continue;
+    const sites={};starts.forEach(([n,c])=>{const soh=row[c+1],git=row[c+2],sal=row[c+3];
+      if([soh,git,sal,row[c+4],row[c+5]].some(v=>v!=null&&v!==''))sites[n]={soh:num(soh,label+' baris '+(r+1)+' ('+n+')'),git:git||0,saldo:sal||0,so:null,dev:row[c+5]}});
+    stock.push({mat:tm(row[1]),cls:row[6],part:row[2],spec:row[3],brand:row[5],sites});}
+  if(!stock.length)throw new Error('Tidak ada material terbaca di '+label+'. Data harus mulai baris 3 dengan Material code di kolom B.');
+  return {stock,starts};
+}
+async function handleSoh(f){
+  try{
+    if(!window.XLSX)throw new Error('Library Excel belum termuat. Periksa koneksi lalu coba lagi.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const name=wb.Sheets['DATA STOCK SYSHAB']?'DATA STOCK SYSHAB':wb.SheetNames[0];
+    if(!name)throw new Error('File ini tidak punya sheet.');
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:null,raw:true});
+    const bad=[];
+    const num=(v,where)=>{const t=String(v??'').trim();if(t===''||t==='-')return 0;const x=parseNum(v);if(x===null){bad.push(where+': "'+t+'"');return 0}return x};
+    const {stock,starts}=parseStock(rows,num,'sheet '+name);
+    state.soh={stock,bad,siteOrder:starts.map(s=>s[0]),file:f.name};
+    state.view='snd';render();
+    flash('File SOH dimuat: '+stock.length+' material, '+starts.length+' site.'+(bad.length?' '+bad.length+' angka tidak terbaca dan dihitung 0.':''),bad.length?'err':'toast');
+  }catch(err){flash(err.message,'err')}
+}
+async function handleFile(f){
+  try{
+    if(!window.XLSX)throw new Error('Library Excel belum termuat. Periksa koneksi lalu coba lagi.');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+    const need=n=>{const s=wb.Sheets[n];if(!s)throw new Error('Sheet "'+n+'" tidak ditemukan di file ini.');return XLSX.utils.sheet_to_json(s,{header:1,defval:null,raw:true})};
+    const stockRows=need('DATA STOCK SYSHAB');
+    const bad=[];
+    const num=(v,where,required)=>{
+      const t=String(v??'').trim();
+      if(t===''||t==='-'){if(required)bad.push(where+': kosong');return 0}
+      const x=parseNum(v);
+      if(x===null){bad.push(where+': "'+t+'"');return 0}
+      return x;
+    };
+    const readTx=n=>{
+      const a=need(n);const hr=a[0]||[];const off=hr.findIndex(v=>String(v||'').startsWith('Unit Code'));
+      if(off<0)throw new Error('Header "Unit Code*" tidak ditemukan di sheet '+n+'.');
+      const out=[];
+      for(let i=1;i<a.length;i++){const r=a[i];if(!r||r[off]==null||r[off+8]==null)continue;
+        out.push({unit:r[off],alias:r[off+1],date:normDate(r[off+2]),time:normTime(r[off+3]),comp:r[off+4],type:r[off+5],loc:normLoc(r[off+6]),hm:num(r[off+7],n+' baris '+(i+1)+' (Hm/Km)',false),mat:tm(r[off+8]),qty:num(r[off+9],n+' baris '+(i+1)+' (Qty)',true),
+          act:off>=6?r[1]:null,pm:off>=6?r[2]:null,shift:off>=6?r[5]:null});}
+      return out;};
+    if(!wb.Sheets['Format Upload Oil']&&!wb.Sheets['OIL REPORT'])throw new Error('Sheet "Format Upload Oil" tidak ditemukan di file ini.');
+    const report=readTx(wb.Sheets['Format Upload Oil']?'Format Upload Oil':'OIL REPORT');
+    if(!report.length)throw new Error('Sheet Format Upload Oil kosong. Isi data pemakaian mulai baris 2.');
+    const {stock,starts}=parseStock(stockRows,num,'sheet DATA STOCK SYSHAB');
+    state.bad=bad;state.data={stock,daily:[],report,siteOrder:starts.map(s=>s[0])};state.loaded=true;state.file=f.name;state.open.clear();render();
+    flash('File dimuat: '+stock.length+' material stok, '+report.length+' baris pemakaian.','toast');
+  }catch(err){flash(err.message,'err')}
+}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)handleFile(f);e.target.value=''};
+$('fileSoh').onchange=e=>{const f=e.target.files[0];if(f)handleSoh(f);e.target.value=''};
+[$('drop'),$('dropSoh')].forEach(dz=>{
+['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}))});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)(state.view==='snd'?handleSoh:handleFile)(f)});
+// Hapus semua riwayat input sounding: dua langkah agar tidak terhapus tidak sengaja
+const ra=$('sdClearAll');
+function disarmClear(){ra.textContent='Hapus semua riwayat';ra.dataset.armed=''}
+ra.onclick=e=>{
+  e.stopPropagation();
+  if(!snd.length){flash('Belum ada riwayat input.','err');return}
+  if(!ra.dataset.armed){ra.dataset.armed='1';ra.textContent='Yakin hapus '+snd.length+' data?';return}
+  disarmClear();const n=snd.length;snd=[];const ok=saveSnd();renderSnd();
+  flash(ok?n+' data riwayat dihapus.':'Riwayat dihapus dari tabel, tapi penyimpanan browser gagal diperbarui.',ok?'toast':'err');
+};
+document.addEventListener('click',()=>{if(ra.dataset.armed)disarmClear()});
+render();
+</script>
+</body>
+</html>
