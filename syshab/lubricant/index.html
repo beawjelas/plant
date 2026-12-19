@@ -40,6 +40,18 @@ h2{font-size:15px;font-weight:600;margin:0}
 .brand img{height:56px;width:auto;flex:none;display:block}
 header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+.sortable:hover{color:var(--accent)}
+.sortable .ar{display:inline-block;width:1em;font-size:10px;opacity:.85}
+.nav{display:flex;flex-direction:column;gap:12px}
+.tabs-top{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs-top button{border:0;background:none;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs-top button:hover{color:var(--fg)}
+.tabs-top button[aria-pressed="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.subrow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.frow{display:flex;gap:10px;align-items:center;min-width:0;color:var(--muted);font-size:13px}
+.frow #fileName{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.frow .btn{flex:none;white-space:nowrap}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:none;color:var(--fg);padding:7px 12px;font:inherit;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
@@ -128,16 +140,28 @@ details>summary::-webkit-details-marker{display:none}
       <p class="sub" id="subtitle"></p>
     </div>
   </div>
-  <div class="tools">
-    <div class="seg" id="viewSeg" role="group" aria-label="Tampilan" hidden>
-      <button id="v-dev" type="button" aria-pressed="true">Cek Upload SYSHAB</button>
-      <button id="v-stock" type="button" aria-pressed="false">Tampilkan semua stok SOH</button>
-      <button id="v-snd" type="button" aria-pressed="false">Sounding</button>
-    </div>
-    <label class="btn" for="file" id="uploadLbl" hidden>Ganti file Excel</label>
-    <label class="btn" for="fileSoh" id="uploadSohLbl" hidden>Ganti file SOH</label>
-  </div>
 </header>
+<nav class="nav" id="viewSeg" aria-label="Navigasi" hidden>
+  <div class="tabs-top" role="group" aria-label="Bagian">
+    <button id="g-oil" type="button" aria-pressed="true">Format Upload Oil</button>
+    <button id="g-snd" type="button" aria-pressed="false">Sounding</button>
+  </div>
+  <div class="subrow">
+    <div class="seg" id="subOil" role="group" aria-label="Tampilan Format Upload Oil">
+      <button id="v-dev" type="button" aria-pressed="true">Cek Upload SYSHAB</button>
+      <button id="v-stock" type="button" aria-pressed="false">Stock SOH</button>
+    </div>
+    <div class="seg" id="subSnd" role="group" aria-label="Tampilan Sounding" hidden>
+      <button id="v-snd" type="button" aria-pressed="false">Input Sounding</button>
+      <button id="v-stocksnd" type="button" aria-pressed="false">Stock SOH</button>
+    </div>
+    <div class="frow">
+      <span>File:</span><span id="fileName"></span>
+      <label class="btn" for="file" id="uploadLbl">Unggah file</label>
+      <label class="btn" for="fileSoh" id="uploadSohLbl" hidden>Unggah file</label>
+    </div>
+  </div>
+</nav>
 <input id="file" type="file" accept=".xlsx,.xlsm,.xls" hidden>
 <input id="fileSoh" type="file" accept=".xlsx,.xlsm,.xls" hidden>
 <div id="msg" role="status"></div>
@@ -151,8 +175,8 @@ details>summary::-webkit-details-marker{display:none}
 </section>
 <section id="gateSnd" class="panel" hidden>
   <label class="drop" for="fileSoh" id="dropSoh">
-    <strong>Unggah file SOH untuk Sounding</strong>
-    <span>Klik area ini atau tarik file Excel SOH ke sini (hasil ekspor stok SYSHAB per site, data mulai baris 3, Material code di kolom B). File ini terpisah dari file Format Upload Oil.</span>
+    <strong>Unggah file SOH</strong>
+    <span>Dipakai untuk tab Sounding dan Stock SOH Sounding. Klik area ini atau tarik file Excel SOH ke sini (hasil ekspor stok SYSHAB per site, data mulai baris 3, Material code di kolom B). File ini terpisah dari file Format Upload Oil.</span>
     <span class="btn">Pilih file SOH</span>
   </label>
 </section>
@@ -197,13 +221,14 @@ details>summary::-webkit-details-marker{display:none}
 
 <section class="panel" id="panelStock" hidden>
   <div class="hd">
-    <div><h2>Semua stok SOH</h2>
-      <div class="sub" style="font-size:13px">Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.</div></div>
+    <div><h2 id="stkTitle">Stock SOH</h2>
+      <div class="sub" style="font-size:13px" id="stkSub">Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.</div></div>
     <div class="filters">
       <input id="sq" type="search" placeholder="Cari material atau spesifikasi" aria-label="Cari material">
       <select id="ssite" aria-label="Filter site"></select>
       <label class="chk"><input type="checkbox" id="shide" checked> Sembunyikan material tanpa stok</label>
       <button class="btn" id="scopy" type="button">Salin tabel</button>
+      <button class="btn" id="sxls" type="button">Export Excel</button>
     </div>
   </div>
   <div class="scroll"><table id="stbl" style="min-width:0"></table></div>
@@ -249,7 +274,7 @@ details>summary::-webkit-details-marker{display:none}
 <script>
 const DATA={stock:[],daily:[],report:[]};
 const LOCS=['ST015','ST029','LST01'];
-const state={view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'LS 6D4'},loc:'all',st:'all',q:'',open:new Set(),file:''};
+const state={ssort:{k:'',d:1},view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'LS 6D4'},loc:'all',st:'all',q:'',open:new Set(),file:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=n=>new Intl.NumberFormat('id-ID').format(n);
@@ -321,15 +346,19 @@ function filtered(rows){
     (!q||(r.mat+' '+r.spec).toLowerCase().includes(q)));
 }
 function render(){
-  const sv=state.view==='stock', snd=state.view==='snd', sndReady=!!state.soh||state.loaded;
-  $('gate').hidden=snd||state.loaded;$('gateSnd').hidden=!snd||sndReady;
-  $('app').hidden=snd?!sndReady:!state.loaded;
-  $('uploadLbl').hidden=snd||!state.loaded;$('uploadSohLbl').hidden=!snd||!sndReady;$('viewSeg').hidden=false;
+  const stk=state.view==='stock', ss=state.view==='stocksnd', snd=state.view==='snd', sv=stk||ss, sohView=snd||ss;
+  const sohReady=ss?!!state.soh:(!!state.soh||state.loaded);
+  $('gate').hidden=sohView||state.loaded;$('gateSnd').hidden=!sohView||sohReady;
+  $('app').hidden=sohView?!sohReady:!state.loaded;
+  $('uploadLbl').hidden=sohView;$('uploadLbl').textContent=state.loaded?'Ganti file':'Unggah file';$('uploadSohLbl').hidden=!sohView;$('uploadSohLbl').textContent=state.soh?'Ganti file':'Unggah file';
+  $('fileName').textContent=sohView?(state.soh?state.soh.file:(snd&&state.loaded?'memakai stok dari '+state.file:'belum ada file SOH')):(state.loaded?state.file:'belum ada file Excel');
+  if(sohView)state.lastSnd=state.view;else state.lastOil=state.view;
+  $('g-oil').setAttribute('aria-pressed',!sohView);$('g-snd').setAttribute('aria-pressed',sohView);$('subOil').hidden=sohView;$('subSnd').hidden=!sohView;$('viewSeg').hidden=false;
   ['kpis','panelDev','panelMap','panelTx'].forEach(i=>$(i).hidden=sv||snd);$('panelSnd').hidden=!snd;if(sv||snd)$('warn').hidden=true;$('panelStock').hidden=!sv;
-  $('v-dev').setAttribute('aria-pressed',!sv&&!snd);$('v-stock').setAttribute('aria-pressed',sv);$('v-snd').setAttribute('aria-pressed',snd);
-  if(snd){if(sndReady)renderSnd();else $('subtitle').textContent='Unggah file SOH untuk membandingkan dengan sounding';return}
+  $('v-dev').setAttribute('aria-pressed',!sv&&!snd);$('v-stock').setAttribute('aria-pressed',stk);$('v-snd').setAttribute('aria-pressed',snd);$('v-stocksnd').setAttribute('aria-pressed',ss);
+  if(sohView){if(sohReady)(snd?renderSnd:renderStock)();else $('subtitle').textContent='Unggah file SOH untuk membandingkan dengan sounding';return}
   if(!state.loaded){$('subtitle').textContent='Unggah file Excel untuk menghitung deviasi stok';return}
-  if(sv){renderStock();return}
+  if(stk){renderStock();return}
   const {rows,tx}=compute(); const f=filtered(rows);
   const dates=[...new Set(tx.map(t=>t.date))].sort().map(fmtDate);
   $('subtitle').textContent='Format Upload Oil vs DATA STOCK SYSHAB · tanggal '+(dates.join(', ')||'-')+' · '+state.file;
@@ -393,27 +422,45 @@ $('copy').onclick=async()=>{
 };
 // Semua stok SOH
 function stockTable(){
+  const src=state.view==='stocksnd'?state.soh:state.data;
   const mats={},order=[],sites=[];
-  state.data.stock.forEach(r=>{
+  src.stock.forEach(r=>{
     const m=mats[r.mat]||(mats[r.mat]={mat:r.mat,spec:r.spec,brand:r.brand,s:{},git:0},order.push(r.mat),mats[r.mat]);
     if(!m.spec)m.spec=r.spec;
     Object.entries(r.sites).forEach(([n,v])=>{if(!sites.includes(n))sites.push(n);m.s[n]=(m.s[n]||0)+(Number(v.soh)||0);m.git+=Number(v.git)||0});
   });
-  const so=state.data.siteOrder||[];
+  const so=src.siteOrder||[];
   const active=sites.filter(n=>order.some(k=>mats[k].s[n]>0)).sort((a,b)=>{const x=so.indexOf(a),y=so.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
   return {rows:order.map(k=>mats[k]),sites:active};
 }
+const TXTKEYS=['mat','spec'];
+function sortStock(f,tot,cols){
+  const {k,d}=state.ssort;
+  if(!k)return f;
+  if(![...TXTKEYS,...cols,...(cols.length>1?['_tot']:[])].includes(k)){state.ssort={k:'',d:1};return f}
+  const txt=TXTKEYS.includes(k),val=m=>k==='mat'?String(m.mat):k==='spec'?(m.spec||''):k==='_tot'?tot(m):(m.s[k]||0);
+  return [...f].sort((a,b)=>{const x=val(a),y=val(b),c=txt?String(x).localeCompare(String(y),'id',{numeric:true}):x-y;return (c*d)||String(a.mat).localeCompare(String(b.mat),'id',{numeric:true})});
+}
+function toggleSort(k){
+  const first=TXTKEYS.includes(k)?1:-1,cur=state.ssort;
+  state.ssort=cur.k!==k?{k,d:first}:cur.d===first?{k,d:-first}:{k:'',d:1};
+  renderStock();
+}
 function renderStock(){
   const {rows,sites}=stockTable();
-  $('subtitle').textContent='Semua stok SOH · DATA STOCK SYSHAB · '+state.file;
+  const ss=state.view==='stocksnd';
+  $('subtitle').textContent=(ss?'Stock SOH Sounding · '+state.soh.file:'Stock SOH · DATA STOCK SYSHAB · '+state.file);
+  $('stkTitle').textContent=ss?'Stock SOH Sounding':'Stock SOH';
+  $('stkSub').textContent=ss?'Stok SOH setiap material di setiap site, diambil dari file SOH yang diunggah di tab Sounding.':'Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.';
   $('ssite').innerHTML='<option value="all">Semua site</option>'+sites.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
   if(!sites.includes(state.ssite))state.ssite='all';$('ssite').value=state.ssite;
   const cols=state.ssite==='all'?sites:[state.ssite],q=state.sq.trim().toLowerCase();
   const tot=m=>rnd(cols.reduce((a,n)=>a+(m.s[n]||0),0));
-  const f=rows.filter(m=>(!q||(m.mat+' '+(m.spec||'')).toLowerCase().includes(q))&&(!state.shide||tot(m)>0));
+  const f=sortStock(rows.filter(m=>(!q||(m.mat+' '+(m.spec||'')).toLowerCase().includes(q))&&(!state.shide||tot(m)>0)),tot,cols);
   state.stockView={f,cols,tot};
   const cell=v=>v>0?nf(v):'<span class="z">0</span>';
-  let h='<thead><tr><th>Material code</th><th>Spesifikasi</th>'+cols.map(n=>`<th class="num">${esc(n)}</th>`).join('')+(cols.length>1?'<th class="num">Total SOH</th>':'')+'</tr></thead><tbody>';
+  const th=(k,label,cls)=>{const on=state.ssort.k===k;return `<th class="sortable ${cls}" data-k="${esc(k)}" tabindex="0" role="columnheader" aria-sort="${on?(state.ssort.d>0?'ascending':'descending'):'none'}" title="Klik untuk mengurutkan">${esc(label)} <span class="ar">${on?(state.ssort.d>0?'▲':'▼'):''}</span></th>`};
+  let h='<thead><tr>'+th('mat','Material code','')+th('spec','Spesifikasi','')+cols.map(n=>th(n,n,'num')).join('')+(cols.length>1?th('_tot','Total SOH','num'):'')+'</tr></thead><tbody>';
   if(!f.length)h+=`<tr><td colspan="${cols.length+3}" class="empty">Tidak ada material yang cocok dengan filter.</td></tr>`;
   f.forEach(m=>{h+=`<tr><td class="mono">${esc(m.mat)}</td><td class="spec">${esc(m.spec||'')}</td>`+cols.map(n=>`<td class="num mono">${cell(m.s[n]||0)}</td>`).join('')+(cols.length>1?`<td class="num mono"><b>${nf(tot(m))}</b></td>`:'')+'</tr>'});
   h+='</tbody>';
@@ -422,9 +469,32 @@ function renderStock(){
 }
 $('v-dev').onclick=()=>{state.view='dev';render()};
 $('v-stock').onclick=()=>{state.view='stock';render()};
+$('v-stocksnd').onclick=()=>{state.view='stocksnd';render()};
+$('g-oil').onclick=()=>{state.view=state.lastOil||'dev';render()};
+$('g-snd').onclick=()=>{state.view=state.lastSnd||'snd';render()};
 $('sq').oninput=e=>{state.sq=e.target.value;renderStock()};
 $('ssite').onchange=e=>{state.ssite=e.target.value;renderStock()};
 $('shide').onchange=e=>{state.shide=e.target.checked;renderStock()};
+$('stbl').addEventListener('click',e=>{const t=e.target.closest('th.sortable');if(t)toggleSort(t.dataset.k)});
+$('stbl').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('th.sortable');if(t){e.preventDefault();toggleSort(t.dataset.k)}});
+$('sxls').onclick=async()=>{
+  const v=state.stockView;if(!v||!v.f.length){flash('Tidak ada data untuk diekspor.','err');return}
+  if(!window.XLSX){flash('Library Excel belum termuat. Periksa koneksi lalu coba lagi.','err');return}
+  const multi=v.cols.length>1,head=['Material code','Spesifikasi',...v.cols,...(multi?['Total SOH']:[])];
+  const data=v.f.map(m=>[m.mat,m.spec||'',...v.cols.map(n=>rnd(m.s[n]||0)),...(multi?[v.tot(m)]:[])]);
+  data.push(['Total ('+v.f.length+' material)','',...v.cols.map(n=>rnd(v.f.reduce((a,m)=>a+(m.s[n]||0),0))),...(multi?[rnd(v.f.reduce((a,m)=>a+v.tot(m),0))]:[])]);
+  const ss=state.view==='stocksnd',label=ss?'Stock SOH Sounding':'Stock SOH';
+  try{
+    const ws=XLSX.utils.aoa_to_sheet([head,...data]);
+    ws['!cols']=head.map((h,i)=>({wch:Math.min(60,Math.max(String(h).length,...data.map(r=>String(r[i]??'').length))+2)}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,label);
+    const d=new Date(),name=label+' '+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.xlsx';
+    let dl=null;try{dl=window.claude&&claude.use?await claude.use('downloads'):null}catch(_){}
+    if(dl)await dl.save({filename:name,data:new Uint8Array(XLSX.write(wb,{type:'array',bookType:'xlsx'}))});
+    else XLSX.writeFile(wb,name);
+    flash('File Excel dibuat: '+name,'toast');
+  }catch(e){if(e&&e.code==='declined')return;flash('Export gagal: '+((e&&(e.message||e.code))||'error'),'err')}
+};
 $('scopy').onclick=async()=>{
   const v=state.stockView;if(!v)return;
   const t=[['Material code','Spesifikasi',...v.cols,...(v.cols.length>1?['Total SOH']:[])].join('\t')].concat(v.f.map(m=>[m.mat,xl(m.spec||''),...v.cols.map(n=>xl(rnd(m.s[n]||0))),...(v.cols.length>1?[xl(v.tot(m))]:[])].join('\t'))).join('\n');
@@ -432,7 +502,7 @@ $('scopy').onclick=async()=>{
 };
 let flashT;function flash(m,c){const el=$('msg');el.className=c;el.textContent=m;clearTimeout(flashT);flashT=setTimeout(()=>{el.textContent=''},6000)}
 
-// Data sounding manual
+// Data sounding
 const SKEY='sounding-syshab-v1';
 let snd=[];
 try{const v=JSON.parse(localStorage.getItem(SKEY)||'[]');if(Array.isArray(v))snd=v}catch(_){}
@@ -517,7 +587,7 @@ function renderSndMap(locs){
   $('sdFileInfo').textContent=(state.soh?'File SOH: '+state.soh.file+' · '+state.soh.stock.length+' material':'Memakai stok dari file Excel utama');
 }
 function renderSnd(){
-  $('subtitle').textContent='Data sounding manual · SOH: '+(state.soh?state.soh.file:state.file);
+  $('subtitle').textContent='Data sounding · SOH: '+(state.soh?state.soh.file:state.file);
   const locs=[...new Set([...LOCS,...state.data.report.map(t=>t.loc)])],cur=$('sdLoc').value;
   $('sdLoc').innerHTML=locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');if(locs.includes(cur))$('sdLoc').value=cur;
   renderSndMap(locs);
@@ -615,7 +685,7 @@ async function handleSoh(f){
     const num=(v,where)=>{const t=String(v??'').trim();if(t===''||t==='-')return 0;const x=parseNum(v);if(x===null){bad.push(where+': "'+t+'"');return 0}return x};
     const {stock,starts}=parseStock(rows,num,'sheet '+name);
     state.soh={stock,bad,siteOrder:starts.map(s=>s[0]),file:f.name};
-    state.view='snd';render();
+    if(state.view!=='stocksnd')state.view='snd';render();
     flash('File SOH dimuat: '+stock.length+' material, '+starts.length+' site.'+(bad.length?' '+bad.length+' angka tidak terbaca dan dihitung 0.':''),bad.length?'err':'toast');
   }catch(err){flash(err.message,'err')}
 }
@@ -655,7 +725,7 @@ $('fileSoh').onchange=e=>{const f=e.target.files[0];if(f)handleSoh(f);e.target.v
 ['dragenter','dragover'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.add('over')}));
 ['dragleave','drop'].forEach(n=>dz.addEventListener(n,e=>{e.preventDefault();dz.classList.remove('over')}))});
 window.addEventListener('dragover',e=>e.preventDefault());
-window.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)(state.view==='snd'?handleSoh:handleFile)(f)});
+window.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)(state.view==='snd'||state.view==='stocksnd'?handleSoh:handleFile)(f)});
 // Hapus semua riwayat input sounding: dua langkah agar tidak terhapus tidak sengaja
 const ra=$('sdClearAll');
 function disarmClear(){ra.textContent='Hapus semua riwayat';ra.dataset.armed=''}
