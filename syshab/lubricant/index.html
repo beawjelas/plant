@@ -273,8 +273,8 @@ details>summary::-webkit-details-marker{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 const DATA={stock:[],daily:[],report:[]};
-const LOCS=['ST015','ST029','LST01'];
-const state={ssort:{k:'',d:1},view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST029:'STSC017',LST01:'LS 6D4'},loc:'all',st:'all',q:'',open:new Set(),file:''};
+const LOCS=['ST015','ST017','ST029','LST01','LST23','WOG15'];
+const state={ssort:{k:'',d:1},view:'dev',sq:'',ssite:'all',shide:true,loaded:false,data:DATA,map:{ST015:'STHN015',ST017:'STSC005',ST029:'STSC017',LST01:'LS 6D4',LST23:'LS PITSTOP',WOG15:'WHS OIL & GREASE'},loc:'all',st:'all',q:'',open:new Set(),file:''};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nf=n=>new Intl.NumberFormat('id-ID').format(n);
@@ -288,9 +288,10 @@ function parseNum(v){
 }
 const xl=v=>typeof v==='number'?String(v).replace('.',','):typeof v==='string'?v.replace(/[\t\r\n]+/g,' '):v;
 const sStock=()=>state.soh?state.soh.stock:state.data.stock;
-const sSites=()=>[...new Set(sStock().flatMap(r=>Object.keys(r.sites)))].sort();
+const allSites=src=>[...new Set([...(src.siteOrder||[]),...src.stock.flatMap(r=>Object.keys(r.sites))])].sort();
+const sSites=()=>allSites(state.soh||state.data);
 function sIndex(){const m={};sStock().forEach(r=>{(m[r.mat]=m[r.mat]||[]).push(r)});return m}
-const siteList=()=>[...new Set(state.data.stock.flatMap(r=>Object.keys(r.sites)))].sort();
+const siteList=()=>allSites(state.data);
 function normDate(v){
   if(v==null||v==='')return '';
   if(typeof v==='number'){
@@ -394,7 +395,7 @@ function render(){
   $('tbl').innerHTML=h+'</tbody>';
   // map
   $('map').innerHTML=LOCS.concat(locs.filter(l=>!LOCS.includes(l))).filter((v,i,a)=>a.indexOf(v)===i).map(l=>{
-    const sites=[...new Set(state.data.stock.flatMap(r=>Object.keys(r.sites)))].sort();
+    const sites=siteList();
     return `<label><span class="mono">${esc(l)}</span> →<select data-loc="${esc(l)}">${['',...sites].map(s=>`<option value="${esc(s)}"${state.map[l]===s?' selected':''}>${esc(s)||'(belum dipetakan)'}</option>`).join('')}</select></label>`}).join('');
   const used={};locs.forEach(l=>{const s=state.map[l];if(s)(used[s]=used[s]||[]).push(l)});
   const dups=Object.entries(used).filter(([,a])=>a.length>1);
@@ -431,7 +432,7 @@ function stockTable(){
   });
   const so=src.siteOrder||[];
   const active=sites.filter(n=>order.some(k=>mats[k].s[n]>0)).sort((a,b)=>{const x=so.indexOf(a),y=so.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
-  return {rows:order.map(k=>mats[k]),sites:active};
+  return {rows:order.map(k=>mats[k]),sites:active,all:allSites(src)};
 }
 const TXTKEYS=['mat','spec'];
 function sortStock(f,tot,cols){
@@ -447,13 +448,13 @@ function toggleSort(k){
   renderStock();
 }
 function renderStock(){
-  const {rows,sites}=stockTable();
+  const {rows,sites,all}=stockTable();
   const ss=state.view==='stocksnd';
   $('subtitle').textContent=(ss?'Stock SOH Sounding · '+state.soh.file:'Stock SOH · DATA STOCK SYSHAB · '+state.file);
   $('stkTitle').textContent=ss?'Stock SOH Sounding':'Stock SOH';
   $('stkSub').textContent=ss?'Stok SOH setiap material di setiap site, diambil dari file SOH yang diunggah di tab Sounding.':'Stok SOH setiap material di setiap site, diambil dari DATA STOCK SYSHAB.';
-  $('ssite').innerHTML='<option value="all">Semua site</option>'+sites.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
-  if(!sites.includes(state.ssite))state.ssite='all';$('ssite').value=state.ssite;
+  $('ssite').innerHTML='<option value="all">Semua site</option>'+all.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  if(!all.includes(state.ssite))state.ssite='all';$('ssite').value=state.ssite;
   const cols=state.ssite==='all'?sites:[state.ssite],q=state.sq.trim().toLowerCase();
   const tot=m=>rnd(cols.reduce((a,n)=>a+(m.s[n]||0),0));
   const f=sortStock(rows.filter(m=>(!q||(m.mat+' '+(m.spec||'')).toLowerCase().includes(q))&&(!state.shide||tot(m)>0)),tot,cols);
@@ -665,7 +666,7 @@ const tm=v=>typeof v==='string'?v.trim():v;
 const normLoc=v=>typeof v==='string'?v.replace(/\s+/g,'').toUpperCase():v;
 function parseStock(stockRows,num,label){
   const sr=stockRows[0]||[],stock=[];
-  const starts=[];for(let c=8;c<sr.length;c+=6){if(sr[c]&&!/^Total/.test(sr[c]))starts.push([String(sr[c]).replace(/ SITE MTA-GBP( HO)?/,'').trim(),c])}
+  const starts=[];for(let c=8;c<sr.length;){const h=String(sr[c]??'').trim();if(h&&!/^Total/i.test(h)){starts.push([h.replace(/ SITE MTA-GBP( HO)?/,'').trim(),c]);c+=6}else c++}
   if(!starts.length)throw new Error('Blok site tidak terbaca di baris 1 '+label+'. Periksa susunan kolom sesuai template.');
   for(let r=2;r<stockRows.length;r++){const row=stockRows[r];if(!row||!row[1])continue;
     const sites={};starts.forEach(([n,c])=>{const soh=row[c+1],git=row[c+2],sal=row[c+3];
