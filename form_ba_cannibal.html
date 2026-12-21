@@ -215,6 +215,8 @@
 .sig-col input{margin-bottom:5px}
 #status{font-size:12px;min-height:16px;margin-bottom:6px;word-break:break-word}#status.err{color:var(--danger)}
 @media(max-width:600px){.sticky-head{margin-bottom:10px}.sticky-head .new-order-row{position:static;justify-content:flex-end;margin:0 0 6px}}
+.sig-col input[readonly]{background:transparent;color:var(--muted);cursor:default}
+.sig-col .jab{margin-top:4px;font-size:10px;font-weight:normal;color:var(--text)}
 </style>
 </head>
 <body>
@@ -252,14 +254,14 @@
 </div></div>
 <div class="table-responsive"><table class="part-table"><thead><tr><th>No</th><th>Part Number</th><th>Part Name</th><th>Qty</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="parts"></tbody></table></div>
 <div class="signatures-box">
-<div class="sig-col"><label>Diketahui Oleh (1)</label><input id="s1n" value="Irhami" placeholder="Nama" aria-label="Nama Diketahui Oleh (1)"><input id="s1j" value="Department Head Plant" placeholder="Jabatan" aria-label="Jabatan Diketahui Oleh (1)"></div>
-<div class="sig-col"><label>Diketahui Oleh (2)</label><input id="s2n" value="Richard Yermia Rawis" placeholder="Nama" aria-label="Nama Diketahui Oleh (2)"><input id="s2j" value="Department Head SCM" placeholder="Jabatan" aria-label="Jabatan Diketahui Oleh (2)"></div>
-<div class="sig-col"><label>Disetujui Oleh</label><input id="s3n" value="Sumarsana" placeholder="Nama" aria-label="Nama Disetujui Oleh"><input id="s3j" value="Project Manager" placeholder="Jabatan" aria-label="Jabatan Disetujui Oleh"></div>
+<div class="sig-col"><label>Diketahui Oleh (1)</label><input id="s1n" value="Irhami" placeholder="Nama" aria-label="Nama Diketahui Oleh (1)"><div class="jab" id="s1j">Department Head Plant</div></div>
+<div class="sig-col"><label>Diketahui Oleh (2)</label><input id="s2n" value="Richard Yermia Rawis" placeholder="Nama" aria-label="Nama Diketahui Oleh (2)"><div class="jab" id="s2j">Department Head SCM</div></div>
+<div class="sig-col"><label>Disetujui Oleh</label><input id="s3n" value="Sumarsana" placeholder="Nama" aria-label="Nama Disetujui Oleh"><div class="jab" id="s3j">Project Manager</div></div>
 </div>
 <div class="action-box"><div id="status" role="status"></div>
+<div hidden><b id="pdfName"></b></div>
 <button type="button" class="btn-submit" id="go">BUAT B.A CANNIBAL</button>
-<div class="btn-note">Nama file: <b id="pdfName"></b></div>
-<div class="btn-note">B.A diunduh, kirim ke WA untuk diproses orderan dan diverifikasi.</div></div>
+<div class="btn-note">B.A diunduh, kirim ke WA untuk diproses dan diverifikasi. Mohon menunggu appv sebelum melakukan cannibal part.</div></div>
 </form></div>
 <div class="copyright">&copy; beawjelas</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -319,7 +321,7 @@ function readData(){
     from:{model:g('d_model'),code:g('d_code'),hm:g('d_hm'),loc:g('d_loc')},
     to:{model:g('u_model'),code:g('u_code'),hm:g('u_hm'),loc:g('u_loc')},
     parts:readParts(),
-    sig:{s1:[g('s1n'),g('s1j')],s2:[g('s2n'),g('s2j')],s3:[g('s3n'),g('s3j')],s4:'',s5:'',s6:''}
+    sig:{s1:[g('s1n'),$('s1j').textContent.trim()],s2:[g('s2n'),$('s2j').textContent.trim()],s3:[g('s3n'),$('s3j').textContent.trim()],s4:'',s5:'',s6:''}
   };
 }
 
@@ -432,7 +434,7 @@ window.__testBuild=async()=>({pdf:buildPdf(readData()),name:pdfFileName()});
 
 /* ---- draft ---- */
 const ORDER=['d_model','d_code','d_hm','d_loc','u_model','u_code','u_hm','u_loc'];
-const KEEP=['nama','jabatan','s1n','s1j','s2n','s2j','s3n','s3j'];
+const KEEP=['nama','jabatan','s1n','s2n','s3n'];
 function save(){
   try{const d={parts:partList};ORDER.forEach(i=>d[i]=$(i).value);sessionStorage.setItem('ba-draft',JSON.stringify(d))}catch(e){}
   try{const d={};KEEP.forEach(i=>d[i]=$(i).value);localStorage.setItem('ba-saved',JSON.stringify(d))}catch(e){}
