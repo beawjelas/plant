@@ -228,9 +228,9 @@
 <div class="header-inputs"><h3 class="sec">Data Unit</h3>
 <div class="input-group"><label for="model">Model Unit</label><span>:</span><select id="model"></select></div><div class="input-group"><label for="code">Kode Unit</label><span>:</span><select id="code"></select></div><div class="input-group"><label for="hm">HM</label><span>:</span><input id="hm" inputmode="decimal"></div>
 <div class="input-group"><label for="stat">Pressure Status</label><span>:</span><select id="stat"><option value="">Pilih</option><option>COLD</option><option>HOT</option></select></div><div class="input-group"><label for="added">Pressure Added</label><span>:</span><input id="added" inputmode="decimal"></div>
-<div class="input-group"><label for="n">Jumlah Posisi</label><span>:</span><select id="n"><option>4</option><option>6</option><option>8</option><option selected>10</option><option>12</option><option>16</option></select></div>
+<div class="input-group"><label for="n">Jumlah Pos</label><span>:</span><select id="n"><option>4</option><option>6</option><option>8</option><option selected>10</option><option>12</option><option>16</option></select></div>
 </div>
-<div class="part-form-box"><h3>Pemeriksaan per Posisi Ban</h3>
+<div class="part-form-box"><h3>Pemeriksaan per Pos Ban</h3>
 <div id="pos"></div>
 <div class="part-form-grid"><button type="button" class="btn-add" id="add">SIMPAN UNIT</button></div></div>
 <div class="table-responsive"><table class="part-table"><thead><tr><th>No</th><th>Unit</th><th>HM</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="list"></tbody></table></div>
@@ -249,11 +249,12 @@ const F=[['p','Pressure'],['t1','Tread 1'],['t2','Tread 2'],['sw','Sidewall'],['
 const UF=['model','code','hm','stat','added','n'],KEEP=['s0','s1','s2','s3','s4'];
 let list=[],pos={},edit=-1,armed;
 const status=(m,c)=>{$('status').textContent=m;$('status').className=c||''};
-function fill(el,items,ph,v){el.innerHTML='';[['',ph],...items.map(x=>[x,x])].forEach(a=>el.add(new Option(a[1],a[0])));el.value=items.includes(v)?v:''}
+function fill(el,items,ph,v){el.innerHTML='';[['',ph],...items.map(x=>[x,x])].forEach(a=>el.add(new Option(a[1],a[0])));el.value=items.includes(v)?v:'';
+  if(el.id==='code'){el.disabled=!items.length;if(!items.length)el.options[0].text='Pilih model unit dulu'}}
 function setUnit(m,c){fill($('model'),Object.keys(UNIT_MAP).sort(),'Pilih model',m);fill($('code'),UNIT_MAP[$('model').value]||[],'Pilih kode unit',c)}
 function drawPos(){const box=$('pos');box.innerHTML='';
   for(let i=1;i<=+$('n').value;i++){const d=document.createElement('details');d.open=i===1;
-    const s=document.createElement('summary');s.textContent='Posisi '+i;d.appendChild(s);
+    const s=document.createElement('summary');s.textContent='Pos '+i;d.appendChild(s);
     const g=document.createElement('div');g.className='part-form-grid';
     F.forEach(([k,l])=>{const w=document.createElement('div'),lb=document.createElement('label'),x=document.createElement('input');
       lb.textContent=l;x.value=(pos[i]||{})[k]||'';if(k==='p'||k[0]==='t'&&k!=='tr')x.inputMode='decimal';

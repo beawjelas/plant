@@ -225,7 +225,7 @@
 <div class="new-order-row"><button type="button" class="btn-new" id="reset">Reset Form</button></div></div>
 <div class="header-inputs"><div class="input-group"><label for="date">Date</label><span>:</span><input id="date" type="date"></div></div>
 <div class="part-form-box"><h3>Data Penggantian Ban</h3><div class="header-inputs">
-<div class="input-group"><label for="tin">Time In</label><span>:</span><input id="tin" type="time"></div><div class="input-group"><label for="tout">Time Out</label><span>:</span><input id="tout" type="time"></div><div class="input-group"><label for="model">Model Unit</label><span>:</span><select id="model"></select></div><div class="input-group"><label for="code">Kode Unit</label><span>:</span><select id="code"></select></div><div class="input-group"><label for="hm">HM</label><span>:</span><input id="hm" inputmode="decimal"></div><div class="input-group"><label for="pos">Posisi</label><span>:</span><input id="pos" inputmode="numeric"></div>
+<div class="input-group"><label for="tin">Time In</label><span>:</span><input id="tin" type="time"></div><div class="input-group"><label for="tout">Time Out</label><span>:</span><input id="tout" type="time"></div><div class="input-group"><label for="model">Model Unit</label><span>:</span><select id="model"></select></div><div class="input-group"><label for="code">Kode Unit</label><span>:</span><select id="code"></select></div><div class="input-group"><label for="hm">HM</label><span>:</span><input id="hm" inputmode="decimal"></div><div class="input-group"><label for="pos">Pos</label><span>:</span><input id="pos" inputmode="numeric"></div>
 <div class="input-group"><label for="sn">Serial Number / Branding</label><span>:</span><input id="sn" ></div><div class="input-group"><label for="size">Size</label><span>:</span><input id="size" ></div><div class="input-group"><label for="brand">Brand</label><span>:</span><input id="brand" ></div><div class="input-group"><label for="pattern">Pattern</label><span>:</span><input id="pattern" ></div><div class="input-group" style="grid-column:1"><label for="rl">RTD L</label><span>:</span><input id="rl" inputmode="decimal"></div><div class="input-group" style="grid-column:1"><label for="rr">RTD R</label><span>:</span><input id="rr" inputmode="decimal"></div>
 <div class="input-group g-right"><label for="pl">P/L</label><span>:</span><select id="pl"><option value="">Pilih</option><option>P</option><option>L</option></select></div><div class="input-group g-right"><label for="st">Status / Kerusakan</label><span>:</span><input id="st" ></div><div class="input-group g-full"><label for="rem">Remaks</label><span>:</span><input id="rem" ></div>
 </div><div class="part-form-grid"><button type="button" class="btn-add" id="add">SIMPAN DATA</button></div></div>
@@ -244,7 +244,8 @@ const $=id=>document.getElementById(id);
 const K=['tin','tout','model','code','hm','pos','sn','size','brand','pattern','rr','rl','pl','st','rem'];
 let list=[],edit=-1,armed;
 const status=(m,c)=>{$('status').textContent=m;$('status').className=c||''};
-function fill(el,items,ph,v){el.innerHTML='';[['',ph],...items.map(x=>[x,x])].forEach(a=>el.add(new Option(a[1],a[0])));el.value=items.includes(v)?v:''}
+function fill(el,items,ph,v){el.innerHTML='';[['',ph],...items.map(x=>[x,x])].forEach(a=>el.add(new Option(a[1],a[0])));el.value=items.includes(v)?v:'';
+  if(el.id==='code'){el.disabled=!items.length;if(!items.length)el.options[0].text='Pilih model unit dulu'}}
 function setUnit(m,c){fill($('model'),Object.keys(UNIT_MAP).sort(),'Pilih model',m);fill($('code'),UNIT_MAP[$('model').value]||[],'Pilih kode unit',c)}
 function load(u){setUnit(u.model,u.code);K.slice(4).concat('tin','tout').forEach(k=>$(k).value=u[k]||'')}
 const current=()=>Object.fromEntries(K.map(k=>[k,$(k).value.trim()]));
@@ -311,6 +312,8 @@ if(s){list=s.list||[];$('date').value=s.date||$('date').value;$('gl').value=s.gl
 draw();
 $('model').onchange=()=>fill($('code'),UNIT_MAP[$('model').value]||[],'Pilih kode unit','');
 $('hm').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9.,]/g,'').replace(/([.,].*?)[.,]/g,'$1')});
+$('pos').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+['rl','rr'].forEach(id=>$(id).addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9.,]/g,'').replace(/([.,].*?)[.,]/g,'$1')}));
 $('add').onclick=add;$('go').onclick=generate;
 $('reset').onclick=()=>{if(!armed){$('reset').textContent='Ketuk lagi untuk reset';armed=setTimeout(()=>{armed=null;$('reset').textContent='Reset Form'},4000);return}
   clearTimeout(armed);armed=null;$('reset').textContent='Reset Form';list=[];$('gl').value='';today();clearRow();draw();save();status('')};
