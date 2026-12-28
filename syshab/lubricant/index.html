@@ -107,8 +107,10 @@ details>summary::-webkit-details-marker{display:none}
 .form>label.mix{grid-column:span 3;flex-direction:row;align-items:center;justify-content:center;gap:8px;height:38px;border:1px solid var(--line);border-radius:6px;color:var(--fg)}
 .form:has(#sdMat2W[hidden]) .mat1{grid-column:1/-1}
 .form .act{grid-column:span 2}
+@media (min-width:801px){#sdTeraInfo{grid-column:span 5}.form .note-f{grid-column:span 10}}
+#sdTeraInfo{min-height:38px;display:flex;align-items:center;font-size:13px;line-height:1.3}
 .form .save{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);cursor:pointer}
-@media (max-width:800px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .s2,.form .s3{grid-column:span 1}.form .s6,.form>label.mix,.form .note-f,.form .act{grid-column:1/-1}}
+@media (max-width:800px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}.form .s2,.form .s3{grid-column:span 1}.form .s6,.form>label.mix,.form .note-f,.form .act{grid-column:1/-1}#sdTeraInfo{grid-column:span 1}}
 #sderr{padding:0 14px 10px}
 .form .more{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;align-items:center}
 #sdMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;width:100%}
@@ -250,9 +252,11 @@ details>summary::-webkit-details-marker{display:none}
       <label class="s6 mat1">Material code<select id="sdMat"></select></label>
       <label class="s6" id="sdMat2W" hidden>Material code campuran<select id="sdMat2"></select></label>
       <div class="more" id="sdMoreW" hidden><div id="sdMore"></div><button class="btn" id="sdAddMat" type="button">+ Tambah material code</button></div>
+      <label class="s3">Tabel tera<select id="sdTera"></select></label>
       <label class="s2">Tinggi (cm)<input id="sdCm" inputmode="decimal"></label>
       <label class="s2">Volume Sounding<input id="sdVol" inputmode="decimal" placeholder="misal 1500"></label>
-      <label class="s6 note-f">Keterangan<input id="sdNote"></label>
+      <div id="sdTeraInfo" role="status"></div>
+      <label class="note-f">Keterangan<input id="sdNote"></label>
       <div class="act"><button class="save" id="sdAdd" type="button">Simpan data</button></div>
     </div>
     <div id="sderr" class="err" role="alert"></div>
@@ -271,6 +275,7 @@ details>summary::-webkit-details-marker{display:none}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="tera.js"></script>
 <script>
 const DATA={stock:[],daily:[],report:[]};
 const LOCS=['ST015','ST017','ST029','LST01','LST23','WOG15'];
@@ -575,7 +580,7 @@ function fillMats(keep=true){
 }
 $('sdMix').onchange=()=>{if(!$('sdMix').checked)moreMats=[];$('sdMat2W').hidden=!$('sdMix').checked;renderMore()};
 const matsOf=x=>[x.mat,x.mat2,x.mat3,...(x.more||[])].filter(Boolean);
-$('sdLoc').onchange=()=>fillMats(false);
+$('sdLoc').onchange=()=>{fillMats(false);autoTera()};
 $('sdTank').onchange=()=>{
   const t=$('sdTank').value.trim().toLowerCase(),p=t&&[...snd].reverse().find(x=>x.loc===$('sdLoc').value&&x.tank.toLowerCase()===t);
   if(p){$('sdMat').value=p.mat;$('sdMat2').value=p.mat2||'';$('sdMix').checked=!!p.mat2;$('sdMat2W').hidden=!p.mat2;moreMats=p.mat2?[p.mat3,...(p.more||[])].filter(Boolean):[];renderMore()}
@@ -587,12 +592,43 @@ function renderSndMap(locs){
   if(lost.length)$('sdMap').insertAdjacentHTML('beforeend','<div class="err" role="alert">Storage '+esc(lost.join(', '))+' belum cocok dengan site di file SOH, jadi stoknya tidak terhitung.</div>');
   $('sdFileInfo').textContent=(state.soh?'File SOH: '+state.soh.file+' · '+state.soh.stock.length+' material':'Memakai stok dari file Excel utama');
 }
+// Tabel tera ada di file tera.js
+const TERA=window.TERA||{};
+// Kosong jika tera.js tidak ada atau rusak; peringatannya tampil di samping Volume Sounding
+const teraKosong=!Object.keys(TERA).length;
+const PERINGATAN=teraKosong?'⚠ tera.js tidak termuat. Isi volume manual, atau periksa file tera.js lalu muat ulang.':'';
+$('sdTeraInfo').textContent=PERINGATAN;
+$('sdTera').innerHTML='<option value="">Tanpa tabel (isi manual)</option>'+Object.entries(TERA).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+let teraLoc=null,teraFilled=false;
+function hitungTera(){
+  const t=TERA[$('sdTera').value],info=$('sdTeraInfo'),raw=$('sdCm').value.trim(),cm=parseNum(raw);
+  // Volume hasil hitungan lama dikosongkan agar tidak ikut tersimpan untuk tinggi atau tabel lain
+  if(teraFilled){$('sdVol').value='';teraFilled=false}
+  info.textContent=PERINGATAN;
+  if(!t||raw==='')return;
+  if(cm===null||cm<0){info.textContent='Tinggi tidak terbaca.';return}
+  const mm=Math.round(cm*10),max=t.v.length;
+  if(mm>max){info.textContent='Tinggi melebihi tabel tera '+t.n+' (maksimal '+nf(max/10)+' cm). Periksa angkanya.';return}
+  const l=mm?t.v[mm-1]:0;
+  $('sdVol').value=String(l).replace('.',',');teraFilled=true;
+  info.textContent=nf(mm/10)+' cm = '+nf(l)+' liter menurut tabel tera '+t.n+'.';
+}
+// Pilih tabel otomatis saat storage berganti
+function autoTera(){
+  const loc=$('sdLoc').value;if(loc===teraLoc)return;teraLoc=loc;
+  $('sdTera').value=TERA[state.map[loc]]?state.map[loc]:'';hitungTera();
+}
+$('sdCm').addEventListener('input',hitungTera);
+$('sdTera').onchange=hitungTera;
+$('sdVol').addEventListener('input',()=>{teraFilled=false;$('sdTeraInfo').textContent=PERINGATAN});
+
 function renderSnd(){
   $('subtitle').textContent='Data sounding · SOH: '+(state.soh?state.soh.file:state.file);
   const locs=[...new Set([...LOCS,...state.data.report.map(t=>t.loc)])],cur=$('sdLoc').value;
   $('sdLoc').innerHTML=locs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');if(locs.includes(cur))$('sdLoc').value=cur;
   renderSndMap(locs);
   fillMats();
+  autoTera();
   if(!$('sdDate').value){const d=new Date();$('sdDate').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   $('sdRecap').innerHTML=sndTable(R_HEAD,sndRecap().map(rCells),'Belum ada data sounding. Isi formulir di atas.');
   const hist=[...snd].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
@@ -603,7 +639,7 @@ $('sdAdd').onclick=()=>{
   const err=!v('sdDate')?'Isi tanggal.':!mat?'Isi material code.':!sStock().some(m=>String(m.mat)===mat)?'Material code tidak ada di file SOH. Pilih dari daftar.':$('sdMix').checked&&(!mat2||mat2===mat)?'Pilih material kedua yang berbeda.':more.length&&new Set([mat,mat2,...more]).size!==2+more.length?'Material code dalam satu tangki campuran harus berbeda semua.':!v('sdTank')?'Isi nama tangki. Setiap tangki harus punya nama agar tidak saling menimpa.':vol===null||vol<0?'Volume harus angka, tanpa pemisah ribuan. Tulis 1500, bukan 1.500.':v('sdCm')===''?'Isi tinggi sounding (cm).':cm===null||cm<0?'Tinggi sounding harus angka, tanpa pemisah ribuan.':'';
   $('sderr').textContent=err;if(err){$('msg').textContent='';return}
   snd.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),date:v('sdDate'),time:v('sdTime'),loc:v('sdLoc'),mat,mat2,more,tank:v('sdTank'),cm,vol,note:v('sdNote')});
-  $('sdMix').checked=false;$('sdMat2').value='';moreMats=[];renderMore();$('sdMat2W').hidden=true;const ok=saveSnd();['sdMat','sdTank','sdCm','sdVol','sdNote'].forEach(i=>$(i).value='');renderSnd();
+  $('sdMix').checked=false;$('sdMat2').value='';moreMats=[];renderMore();$('sdMat2W').hidden=true;const ok=saveSnd();['sdMat','sdTank','sdCm','sdVol','sdNote'].forEach(i=>$(i).value='');teraFilled=false;$('sdTeraInfo').textContent=PERINGATAN;renderSnd();
   flash(ok?'Data sounding disimpan.':'Data masuk tabel, tapi tidak tersimpan permanen.',ok?'toast':'err');
 };
 document.addEventListener('click',e=>{document.querySelectorAll('#sdHist button[data-id]').forEach(x=>{if(x!==e.target&&x.textContent==='Yakin hapus?')x.textContent='Hapus'})});
