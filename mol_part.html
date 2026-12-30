@@ -376,7 +376,7 @@
     <!-- TOMBOL GENERATE -->
     <div class="action-box">
         <button type="button" class="btn-submit" onclick="generatePng()">BUAT MOL ( ORDERAN )</button>
-        <div class="btn-note">MOL diunduh kirim ke grup / admin untuk diproses orderan dan diverifikasi.</div>
+        <div class="btn-note">Gambar MOL dan CSV diunduh, kirim ke grup / admin untuk diproses orderan dan diverifikasi.</div>
     </div>
 </div>
 
@@ -777,9 +777,31 @@
         return t || fallback;
     }
 
+    // CSV upload MR, format UPLOAD_MR_ITEM.csv: PartNumber,,,Qty,YYYYMMDD,0 (tanpa judul kolom, BOM + CRLF)
+    function buildCsv() {
+        const tgl = document.getElementById('in-date').value.replace(/-/g, '');
+        const cell = v => /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+        const rows = partList
+            .map(it => ({ pno: String(it.pno || '').trim(), qty: String(it.qty).trim() }))
+            .filter(it => it.pno)
+            .map(it => [cell(it.pno), '', '', it.qty, tgl, '0'].join(','));
+        return rows.length ? '\uFEFF' + rows.join('\r\n') + '\r\n' : '';
+    }
+
+    function downloadFile(file) {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.download = file.name;
+        link.href = url;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
     function finishBtn(btn, oldText) { btn.innerText = oldText; btn.disabled = false; }
 
-    // Buat gambar JPG utuh lalu bagikan (WhatsApp dll.) atau unduh sebagai cadangan
+    // Buat gambar JPG + file CSV lalu bagikan (WhatsApp dll.) atau unduh sebagai cadangan
     function generatePng() {
         syncData();
         if (!document.getElementById('in-status').value) {
@@ -804,41 +826,42 @@
             document.getElementById(kosong[0][0]).focus();
             return;
         }
+        if (!document.getElementById('in-date').value) {
+            alert('Tanggal wajib diisi!');
+            return;
+        }
+        const tanpaPno = partList.map((it, i) => String(it.pno || '').trim() ? 0 : i + 1).filter(Boolean);
+        if (tanpaPno.length && !confirm('Item No ' + tanpaPno.join(', ') + ' tidak punya Part Number, jadi tidak masuk CSV (tetap ada di gambar). Lanjutkan?')) return;
         const btn = document.querySelector('.btn-submit');
         const oldText = btn.innerText;
-        btn.innerText = 'Sedang Memproses Gambar...';
+        btn.innerText = 'Sedang Memproses File...';
         btn.disabled = true;
 
-        const fileName = `MOL_${safeName(document.getElementById('in-kode').value, isP4 ? 'P4' : 'UNIT')}_${safeName(document.getElementById('in-date').value, 'DATE')}.jpg`;
+        const fileName = `MOL_${safeName(document.getElementById('in-kode').value, isP4 ? 'P4' : 'UNIT')}_${safeName(document.getElementById('in-date').value, 'DATE')}_${safeName(document.getElementById('name-req').value.toUpperCase(), 'NAMA')}.jpg`;
 
         setTimeout(() => {
             Promise.resolve().then(buildCanvas)
             .then(canvas => new Promise((resolve, reject) =>
                 canvas.toBlob(b => b ? resolve(b) : reject(new Error('Gagal membuat gambar')), 'image/jpeg', 0.85)))
             .then(async blob => {
-                const file = new File([blob], fileName, { type: 'image/jpeg' });
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                const files = [new File([blob], fileName, { type: 'image/jpeg' })];
+                const csv = buildCsv();
+                if (csv) files.push(new File([csv], fileName.replace(/\.jpg$/, '.csv'), { type: 'text/csv' }));
+                if (navigator.canShare && navigator.canShare({ files })) {
                     try {
-                        await navigator.share({ files: [file], title: fileName });
+                        await navigator.share({ files, title: fileName });
                         finishBtn(btn, oldText);
                         return;
                     } catch (e) {
                         if (e && e.name === 'AbortError') { finishBtn(btn, oldText); return; }
                     }
                 }
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.download = fileName;
-                link.href = url;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 10000);
+                files.forEach(downloadFile);
                 finishBtn(btn, oldText);
-                alert('Gambar berhasil diunduh. Periksa Galeri/Folder Download lalu kirim file tersebut ke grup / admin.');
+                alert((csv ? 'Gambar dan CSV berhasil diunduh.' : 'Gambar berhasil diunduh (CSV tidak dibuat karena tidak ada Part Number).') + ' Periksa Folder Download lalu kirim ke grup / admin.');
             })
             .catch(err => {
-                alert('Terjadi kesalahan saat memproses gambar: ' + err);
+                alert('Terjadi kesalahan saat memproses file: ' + err);
                 finishBtn(btn, oldText);
             });
         }, 200);
